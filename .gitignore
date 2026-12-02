@@ -73,3 +73,15 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# JetBrains Rider IDE settings
+.idea/
+
+# Lint project: keep it despite the *.csproj rule above, ignore its dotnet build output
+!/Tools/Lint/Lint.csproj
+/Tools/**/bin/
+/Tools/**/obj/
+
+# OS generated files
+.DS_Store
+Thumbs.db
