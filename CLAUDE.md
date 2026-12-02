@@ -66,6 +66,18 @@ Unity에서 더 지키는 것:
 ## 커밋 검사
 
 - Husky.Net pre-commit 훅이 스테이징된 `Assets/01_Script/**/*.cs`를 `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`으로 검사하고, 위반이 있으면 커밋을 막는다. 규칙은 `.editorconfig`, 작업 정의는 `.husky/task-runner.json`에 있다.
+- commit-msg 훅(`.husky/commit-msg`)은 메시지 첫 줄이 Conventional Commits의 `type: 설명` 형식이 아니면 커밋을 막는다. type은 소문자, 콜론 뒤 공백 한 칸이고 범위 표기(`feat(ui):`)는 쓰지 않는다. git이 만드는 `Merge ...`, `Revert ...` 메시지만 예외다.
+
+| type | 언제 쓰나요 | 예 |
+| --- | --- | --- |
+| feat | 기능 추가 | feat: 카피바라 클릭 구현 |
+| fix | 버그 수정 | fix: 빈 곳을 눌러도 골드가 오르던 문제 수정 |
+| refactor | 동작은 그대로 두고 구조 변경 | refactor: 피드백을 컴포넌트로 분리 |
+| asset | 그림, 소리, 폰트 | asset: 타이틀 배경 이미지 추가 |
+| docs | 문서 | docs: 규칙 파일 갱신 |
+| test | 테스트 | test: 재화 규칙 테스트 추가 |
+| chore | 설정, 패키지 같은 그 밖의 작업 | chore: 프로젝트 셋업과 규칙 추가 |
+
 - 클론한 뒤 프로젝트 루트에서 한 번 실행해야 훅이 켜진다.
 
 ```
