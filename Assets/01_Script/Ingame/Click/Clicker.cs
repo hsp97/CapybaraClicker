@@ -35,7 +35,7 @@ public class Clicker : MonoBehaviour
         // 카피바라면 때림
         if (hitCollider.TryGetComponent(out Capybara capybara))
         {
-            capybara.Hit(1);
+            capybara.Hit(GameManager.Instance.ClickPower);
         }
     }
 }
