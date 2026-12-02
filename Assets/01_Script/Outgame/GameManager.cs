@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 클릭 파워, 자동 파워와 재화(골드·젬) 같은 게임 전역 값을 들고 있는 매니저
@@ -14,6 +15,9 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     public double Gold => _gold;
     public double Gem => _gem;
+
+    // 재화가 바뀌면 알린다. 매니저는 UI를 모르고 구독자가 스스로 갱신한다
+    public event Action OnCurrencyChanged;
 
     // 재화를 늘린다
     public void AddCurrency(CurrencyType type, double amount)
@@ -33,6 +37,9 @@ public class GameManager : SingletonBehaviour<GameManager>
         {
             _gem += amount;
         }
+
+        // 구독자에게 재화 변경을 알린다
+        OnCurrencyChanged?.Invoke();
     }
 
     // 재화가 충분하면 쓰고 true, 모자라면 그대로 두고 false를 돌려준다
@@ -60,6 +67,9 @@ public class GameManager : SingletonBehaviour<GameManager>
         {
             _gem -= amount;
         }
+
+        // 구독자에게 재화 변경을 알린다
+        OnCurrencyChanged?.Invoke();
 
         return true;
     }
