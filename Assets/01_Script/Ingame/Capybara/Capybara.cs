@@ -13,10 +13,12 @@ public class Capybara : MonoBehaviour
         _feedbackContainer = GetComponentInChildren<FeedbackContainer>();
     }
 
-    public void Hit(double damage)
+    public void Hit(double damage, Vector2 hitPosition, ClickType clickType)
     {
         Debug.Log($"대미지 : {damage}");
         GameManager.Instance.AddCurrency(CurrencyType.Gold, damage);
-        _feedbackContainer.Play();
+        // 클릭 정보를 만들어 피드백에 전달한다
+        ClickInfo info = new ClickInfo(damage, hitPosition, clickType);
+        _feedbackContainer.Play(info);
     }
 }
