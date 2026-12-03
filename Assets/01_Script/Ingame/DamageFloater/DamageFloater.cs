@@ -1,8 +1,9 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// 맞은 자리에 대미지 숫자를 튀어나오게 띄우고, 위로 오르며 흐려진 뒤 사라지는 플로터
+// 맞은 자리에 대미지 숫자를 튀어나오게 띄우고, 위로 오르며 흐려진 뒤 풀로 돌아가는 플로터
 public class DamageFloater : MonoBehaviour
 {
     [Header("글자")]
@@ -28,7 +29,7 @@ public class DamageFloater : MonoBehaviour
 
     private Sequence _sequence;
 
-    public void Show(ClickInfo clickInfo)
+    public void Show(ClickInfo clickInfo, Action<DamageFloater> onFinished)
     {
         // 글자 칸이 비어 있으면 오류로 알린다
         if (_damageText == null)
@@ -55,8 +56,8 @@ public class DamageFloater : MonoBehaviour
         _sequence.Insert(0f, transform.DOMoveY(transform.position.y + _riseDistance, _riseDuration));
         _sequence.Insert(_fadeStartTime, DOTween.To(() => _damageText.alpha, alpha => _damageText.alpha = alpha, 0f, _fadeDuration));
 
-        // 연출이 끝나면 오브젝트를 지운다
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 연출이 끝나면 꺼내 간 쪽에 알려 풀로 돌려보낸다
+        _sequence.OnComplete(() => onFinished?.Invoke(this));
     }
 
     private void OnDestroy()
