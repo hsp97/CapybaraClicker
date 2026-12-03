@@ -6,20 +6,17 @@ using UnityEngine;
 // 클릭을 하면 카피바라가 맞고 싶다.
 public class Capybara : MonoBehaviour
 {
-    private ScaleFeedback _scaleFeedback;
-    private FlashFeedback _flashFeedback;
+    private FeedbackContainer _feedbackContainer;
 
     private void Awake()
     {
-        _scaleFeedback = GetComponentInChildren<ScaleFeedback>();
-        _flashFeedback = GetComponentInChildren<FlashFeedback>();
+        _feedbackContainer = GetComponentInChildren<FeedbackContainer>();
     }
 
     public void Hit(double damage)
     {
         Debug.Log($"대미지 : {damage}");
         GameManager.Instance.AddCurrency(CurrencyType.Gold, damage);
-        _scaleFeedback.PlayScale();
-        _flashFeedback.PlayFlash();
+        _feedbackContainer.Play();
     }
 }
