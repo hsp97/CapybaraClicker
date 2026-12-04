@@ -216,8 +216,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   _clickPower: 1
   _autoPower: 1
-  _gold: 0
-  _gem: 0
 --- !u!114 &518665215 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8782942177595095465, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
@@ -646,6 +644,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 425924249}
+  - {fileID: 1187067615}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &873857152 stripped
@@ -1556,6 +1555,52 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &1187067614
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1187067615}
+  - component: {fileID: 1187067616}
+  m_Layer: 0
+  m_Name: CurrencyManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1187067615
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1187067614}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 740637438}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1187067616
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1187067614}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f0a57a192c04cd4bc60d2076b608738, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CurrencyManager
+  _gold: 9.876543219876543e+17
+  _gem: 9.876543219876543e+17
 --- !u!1 &1335087338
 GameObject:
   m_ObjectHideFlags: 0
@@ -1895,6 +1940,8 @@ MonoBehaviour:
   _damageFloaterPrefab: {fileID: 6146517857442148613, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
   _offsetMin: {x: -0.3, y: -0.1}
   _offsetMax: {x: 0.3, y: 0.3}
+  _poolDefaultCapacity: 10
+  _poolMaxSize: 50
 --- !u!114 &1644714553
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1909,8 +1956,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EffectFeedback
   _effectPrefab: {fileID: 3700101560741455579, guid: 3fa8ffeb7e855fd4686f0c65d0310f56, type: 3}
   _effectScale: 1
+  _offsetDownPixels: 20
   _sortingOrder: 20
   _rotation: {x: -90, y: 0, z: 0}
+  _poolDefaultCapacity: 5
+  _poolMaxSize: 20
 --- !u!1 &1727108278
 GameObject:
   m_ObjectHideFlags: 0
