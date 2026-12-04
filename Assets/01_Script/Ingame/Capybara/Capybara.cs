@@ -13,7 +13,7 @@ public class Capybara : MonoBehaviour
     public void Hit(double damage, Vector2 hitPosition, ClickType clickType)
     {
         Debug.Log($"대미지 : {damage}");
-        CurrencyManager.Instance.AddCurrency(CurrencyType.Gold, damage);
+        CurrencyManager.Instance.AddCurrency(new Currency(CurrencyType.Gold, damage));
         // 클릭 정보를 만들어 피드백에 전달한다
         ClickInfo info = new ClickInfo(damage, hitPosition, clickType);
         _feedbackContainer.Play(info);
