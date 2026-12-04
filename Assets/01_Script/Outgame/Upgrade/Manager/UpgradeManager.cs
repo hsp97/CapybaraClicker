@@ -51,8 +51,18 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
     }
 
+    // 클릭 파워: 귤 간식은 더하고 온천 힐링·황금 카피바라는 퍼센트로 곱한다 (저장하지 않고 읽을 때마다 계산한다)
+    public double ClickPower => (1 + Get(UpgradeType.ClickFlat).Effect)
+        * (1 + Get(UpgradeType.ClickPercent).Effect / 100)
+        * (1 + Get(UpgradeType.AllPercent).Effect / 100);
+
+    // 자동 파워: 오리 친구는 더하고 카피바라 모자·황금 카피바라는 퍼센트로 곱한다
+    public double AutoPower => (1 + Get(UpgradeType.AutoFlat).Effect)
+        * (1 + Get(UpgradeType.AutoPercent).Effect / 100)
+        * (1 + Get(UpgradeType.AllPercent).Effect / 100);
+
     // 종류로 Upgrade를 돌려준다
-    public Upgrade Get(UpgradeType type) => _upgrades[type];
+    public IReadOnlyUpgrade Get(UpgradeType type) => _upgrades[type];
 
     // 그 종류의 레벨을 하나 올린다. 최대 레벨이면 false
     public bool TryLevelUp(UpgradeType type)

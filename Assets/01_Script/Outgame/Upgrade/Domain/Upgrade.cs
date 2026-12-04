@@ -1,7 +1,7 @@
 using System;
 
 // 업그레이드 기획 값 하나와 지금 레벨을 들고, 비용과 효과를 계산하는 엔티티
-public class Upgrade
+public class Upgrade : IReadOnlyUpgrade
 {
     public UpgradeSpec Spec { get; }
     public int Level { get; private set; }
