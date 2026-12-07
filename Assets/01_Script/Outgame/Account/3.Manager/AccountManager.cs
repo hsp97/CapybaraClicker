@@ -1,0 +1,54 @@
+public class AccountManager : SingletonBehaviour<AccountManager>
+{
+    private IAuthService _authService;
+
+    public string Email { get; private set; }
+    public bool IsLogin => Email != null;
+    protected override void Awake()
+    {
+        base.Awake();
+
+        DontDestroyOnLoad(gameObject);
+
+        _authService = new LocalAuthService();
+    }
+
+    public AuthResult LogIn(Account account)
+    {
+        // 인증 서비스에 로그인을 맡긴다.
+        AuthResult result = _authService.Login(account);
+
+        // 성공하면 그 계정의 이메일을 들고 있는다.
+        if (result.IsSuccess)
+        {
+            Email = account.Email;
+        }
+
+        // 결과를 그대로 돌려준다.
+        return result;
+    }
+
+    public AuthResult Register(Account account)
+    {
+        // 인증 서비스에 가입을 맡긴다.
+        AuthResult result = _authService.Register(account);
+
+        // 성공하면 그 계정의 이메일을 들고 있는다.
+        if (result.IsSuccess)
+        {
+            Email = account.Email;
+        }
+
+        // 결과를 그대로 돌려준다.
+        return result;
+    }
+
+    public void LogOut()
+    {
+        // 인증 서비스에 로그아웃을 맡긴다.
+        _authService.LogOut();
+
+        // 들고 있던 이메일을 비운다.
+        Email = null;
+    }
+}
