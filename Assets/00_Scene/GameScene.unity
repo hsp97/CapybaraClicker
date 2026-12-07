@@ -181,7 +181,7 @@ GameObject:
   - component: {fileID: 425924249}
   - component: {fileID: 425924250}
   m_Layer: 0
-  m_Name: GameManager
+  m_Name: UpgradeManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -211,11 +211,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 425924248}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0323a0eceb7f5374a99de06bca429b64, type: 3}
+  m_Script: {fileID: 11500000, guid: 7fd0c623bb128cb4ca328834cf29bc16, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  _clickPower: 1
-  _autoPower: 1
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeManager
+  _specTable: {fileID: 11400000, guid: 0421aa749cb73e84d938108ff02a2e3a, type: 2}
 --- !u!114 &518665215 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8782942177595095465, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
@@ -804,6 +803,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 2090411379816507317, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: _upgradeType
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 2200680909165186870, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -1124,6 +1127,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6489526263138755150, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: _upgradeType
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 6814569564772869326, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279898140
@@ -1324,6 +1331,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: HUD
       objectReference: {fileID: 0}
+    - target: {fileID: 8452367105994650311, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: _upgradeType
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 8664562853080522986, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
       propertyPath: m_SizeDelta.y
       value: 0
@@ -1339,6 +1350,10 @@ PrefabInstance:
     - target: {fileID: 8782942177595095465, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 9009740576298353939, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+      propertyPath: _upgradeType
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1599,8 +1614,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f0a57a192c04cd4bc60d2076b608738, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CurrencyManager
-  _gold: 9.876543219876543e+17
-  _gem: 9.876543219876543e+17
 --- !u!1 &1335087338
 GameObject:
   m_ObjectHideFlags: 0
