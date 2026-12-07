@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Stop 훅: 커밋하지 않은 4.Domain 변경이 있으면 컴파일하고 EditMode 테스트를 돌린다.
+# 컴파일 오류나 실패한 테스트가 있으면 종료 코드 2로 끝내 Claude가 멈추지 않고 결과를 알리게 한다.
+
+FOOTER="테스트를 고치지 말고 어떤 테스트가 왜 실패했는지 알린다."
+
+# 훅 입력(JSON)을 읽는다.
+input=$(cat)
+
+# 이미 Stop 훅 때문에 이어서 응답하는 중이면 같은 실패로 계속 막히지 않게 바로 끝낸다.
+if printf '%s' "$input" | grep -Eq '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
+    exit 0
+fi
+
+# 프로젝트 루트로 옮긴다.
+cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
+
+# 커밋하지 않은 변경(스테이징·수정·새 파일) 중 Assets/01_Script 아래 4.Domain 파일이 없으면 끝낸다.
+if ! git status --porcelain --untracked-files=all -- Assets/01_Script \
+    | grep -q '/4\.Domain/'; then
+    exit 0
+fi
+
+# Unity 명령을 실행한다. Editor가 도메인 리로드 중이면 연결이 잠깐 끊기므로 몇 번 다시 시도한다.
+run_unity() {
+    local out code i
+    for i in 1 2 3 4 5 6; do
+        out=$(unity "$@" 2>&1)
+        code=$?
+        if ! printf '%s' "$out" | grep -Eq '연결할 수 없습니다|400 Bad Request|ECONNREFUSED'; then
+            printf '%s' "$out"
+            return $code
+        fi
+        sleep 5
+    done
+    printf '%s' "$out"
+    return 1
+}
+
+# 스크립트를 다시 컴파일하고 오류 줄을 모은다.
+compile_out=$(run_unity recompile)
+compile_code=$?
+compile_errors=$(printf '%s\n' "$compile_out" | awk -F'\t' 'NR > 1 && tolower($1) == "error"')
+
+if [ -n "$compile_errors" ] || [ $compile_code -ne 0 ]; then
+    {
+        echo "4.Domain 변경 후 컴파일에 실패했습니다."
+        if [ -n "$compile_errors" ]; then
+            printf '%s\n' "$compile_errors"
+        else
+            printf '%s\n' "$compile_out"
+        fi
+        echo "$FOOTER"
+    } >&2
+    exit 2
+fi
+
+# EditMode 테스트를 돌린다.
+test_out=$(run_unity command test run --mode editor --timeout 300 --result-only)
+test_code=$?
+
+# 결과 JSON에서 통과(Passed)·건너뜀(Skipped)이 아닌 테스트의 이름과 메시지를 뽑는다.
+failures=$(printf '%s\n' "$test_out" | awk '
+    function value(line) {
+        sub(/^[^:]*:[[:space:]]*/, "", line)
+        sub(/,[[:space:]]*$/, "", line)
+        gsub(/^"|"$/, "", line)
+        return line
+    }
+    /"fullName"[[:space:]]*:/ { name = value($0) }
+    /"status"[[:space:]]*:/   { status = value($0) }
+    /"message"[[:space:]]*:/  {
+        message = value($0)
+        if (status != "Passed" && status != "Skipped") {
+            printf "- %s [%s]: %s\n", name, status, message
+        }
+    }
+')
+
+# 테스트 결과를 읽지 못했으면 원래 출력을 그대로 알린다.
+if ! printf '%s' "$test_out" | grep -q '"fullName"'; then
+    {
+        echo "4.Domain 변경 후 EditMode 테스트를 돌리지 못했습니다 (종료 코드 $test_code)."
+        printf '%s\n' "$test_out"
+        echo "$FOOTER"
+    } >&2
+    exit 2
+fi
+
+# 실패한 테스트가 있으면 이름과 메시지를 적고 막는다.
+if [ -n "$failures" ]; then
+    {
+        echo "4.Domain 변경 후 EditMode 테스트가 실패했습니다."
+        printf '%s\n' "$failures"
+        echo "$FOOTER"
+    } >&2
+    exit 2
+fi
+
+exit 0
