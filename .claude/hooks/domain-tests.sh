@@ -27,7 +27,8 @@ run_unity() {
     for i in 1 2 3 4 5 6; do
         out=$(unity "$@" 2>&1)
         code=$?
-        if ! printf '%s' "$out" | grep -Eq '연결할 수 없습니다|400 Bad Request|ECONNREFUSED'; then
+        # 연결 끊김만 다시 시도한다. 테스트 실패(400 Command Execution Failed)는 그대로 돌려준다.
+        if ! printf '%s' "$out" | grep -Eq '연결할 수 없습니다|PIPELINE_UNREACHABLE|ECONNREFUSED|HTTP 400: Bad Request'; then
             printf '%s' "$out"
             return $code
         fi
@@ -55,37 +56,62 @@ if [ -n "$compile_errors" ] || [ $compile_code -ne 0 ]; then
     exit 2
 fi
 
-# EditMode 테스트를 돌린다.
-test_out=$(run_unity command test run --mode editor --timeout 300 --result-only)
-test_code=$?
-
 # 결과 JSON에서 통과(Passed)·건너뜀(Skipped)이 아닌 테스트의 이름과 메시지를 뽑는다.
-failures=$(printf '%s\n' "$test_out" | awk '
-    function value(line) {
-        sub(/^[^:]*:[[:space:]]*/, "", line)
-        sub(/,[[:space:]]*$/, "", line)
-        gsub(/^"|"$/, "", line)
-        return line
-    }
-    /"fullName"[[:space:]]*:/ { name = value($0) }
-    /"status"[[:space:]]*:/   { status = value($0) }
-    /"message"[[:space:]]*:/  {
-        message = value($0)
-        if (status != "Passed" && status != "Skipped") {
-            printf "- %s [%s]: %s\n", name, status, message
+extract_failures() {
+    awk '
+        function value(line) {
+            sub(/^[^:]*:[[:space:]]*/, "", line)
+            sub(/,[[:space:]]*$/, "", line)
+            gsub(/^"|"$/, "", line)
+            return line
         }
-    }
-')
+        /"fullName"[[:space:]]*:/ { name = value($0) }
+        /"status"[[:space:]]*:/   { status = value($0) }
+        /"message"[[:space:]]*:/  {
+            message = value($0)
+            # JSON 글자 속 \r, \n 이스케이프를 공백으로 바꾼다.
+            gsub(/\\[rn]/, " ", message)
+            gsub(/[[:space:]]+/, " ", message)
+            if (name != "" && status != "Passed" && status != "Skipped") {
+                printf "- %s [%s]: %s\n", name, status, message
+            }
+        }
+    '
+}
 
-# 테스트 결과를 읽지 못했으면 원래 출력을 그대로 알린다.
-if ! printf '%s' "$test_out" | grep -q '"fullName"'; then
+# 비동기 테스트가 진행 상황과 결과를 쓰는 Unity 파일. 실패가 있어도 이름과 메시지가 모두 담긴다.
+status_file="Temp/pipeline_test_status.json"
+marker=$(mktemp)
+
+# EditMode 테스트를 비동기로 시작한다.
+start_out=$(run_unity command test run --mode editor --async-tests true --result-only)
+start_code=$?
+
+# 이번 실행이 쓴 결과 파일이 completed가 될 때까지 최대 300초 기다린다.
+completed=false
+if [ $start_code -eq 0 ]; then
+    for i in $(seq 1 300); do
+        if [ "$status_file" -nt "$marker" ] && grep -q '"status": "completed"' "$status_file" 2>/dev/null; then
+            completed=true
+            break
+        fi
+        sleep 1
+    done
+fi
+rm -f "$marker"
+
+# 결과를 받지 못했으면 원래 출력을 그대로 알린다.
+if [ "$completed" != true ]; then
     {
-        echo "4.Domain 변경 후 EditMode 테스트를 돌리지 못했습니다 (종료 코드 $test_code)."
-        printf '%s\n' "$test_out"
+        echo "4.Domain 변경 후 EditMode 테스트를 돌리지 못했습니다 (종료 코드 $start_code)."
+        printf '%s\n' "$start_out"
         echo "$FOOTER"
     } >&2
     exit 2
 fi
+
+# 결과 파일에서 실패한 테스트를 뽑는다.
+failures=$(extract_failures < "$status_file")
 
 # 실패한 테스트가 있으면 이름과 메시지를 적고 막는다.
 if [ -n "$failures" ]; then
