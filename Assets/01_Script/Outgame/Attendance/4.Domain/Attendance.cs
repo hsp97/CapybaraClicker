@@ -15,6 +15,31 @@ public class Attendance : IReadOnlyAttendance
         // 필드의 기본값(0, null)이 처음 상태이므로 따로 할 일이 없다
     }
 
+    // 저장된 값으로 만든다 (LastClaimDate는 날짜만 담는다)
+    public Attendance(int claimedCount, DateTime? lastClaimDate)
+    {
+        // 받은 칸 수가 0~7 안인지 확인한다
+        if (claimedCount < 0 || claimedCount > AttendanceRewardTableSO.DayCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, $"받은 칸 수는 0~{AttendanceRewardTableSO.DayCount} 사이여야 합니다.");
+        }
+
+        // 칸과 날짜가 짝이 맞는지 확인한다
+        if (claimedCount > 0 && !lastClaimDate.HasValue)
+        {
+            throw new ArgumentException("받은 칸이 있으면 마지막 수령 날짜가 있어야 합니다.", nameof(lastClaimDate));
+        }
+
+        if (claimedCount == 0 && lastClaimDate.HasValue)
+        {
+            throw new ArgumentException("받은 칸이 없으면 마지막 수령 날짜도 없어야 합니다.", nameof(lastClaimDate));
+        }
+
+        // 칸 수를 담고 날짜는 시각을 떼고 담는다
+        ClaimedCount = claimedCount;
+        LastClaimDate = lastClaimDate?.Date;
+    }
+
     // 받은 적이 없거나 LastClaimDate < today이면 true
     public bool CanClaim(DateTime today)
     {
@@ -31,6 +56,12 @@ public class Attendance : IReadOnlyAttendance
     // 오늘 받을(또는 오늘 받은) 일차 1~7을 돌려준다
     public int GetTodayDay(DateTime today)
     {
+        // 7칸을 다 받고 다음 날이 되면 새 바퀴의 1일차다
+        if (CanClaim(today) && ClaimedCount == AttendanceRewardTableSO.DayCount)
+        {
+            return 1;
+        }
+
         // 오늘 받을 수 있으면 다음 칸이 오늘 일차다
         if (CanClaim(today))
         {
@@ -50,8 +81,11 @@ public class Attendance : IReadOnlyAttendance
             throw new ArgumentOutOfRangeException(nameof(day), day, $"일차는 1~{AttendanceRewardTableSO.DayCount} 사이여야 합니다.");
         }
 
+        // 새 바퀴가 시작되면 받은 칸이 모두 비워진 것으로 본다
+        bool isNewLap = ClaimedCount == AttendanceRewardTableSO.DayCount && CanClaim(today);
+
         // 이미 받은 칸이면 Claimed다
-        if (day <= ClaimedCount)
+        if (!isNewLap && day <= ClaimedCount)
         {
             return AttendanceSlotState.Claimed;
         }
@@ -74,8 +108,10 @@ public class Attendance : IReadOnlyAttendance
             return false;
         }
 
-        // 칸 수를 올리고 마지막 수령 날짜를 오늘의 날짜로 적는다
-        ClaimedCount++;
+        // 7칸을 다 받았으면 1칸으로 돌아가고, 아니면 칸 수를 올린다
+        ClaimedCount = ClaimedCount == AttendanceRewardTableSO.DayCount ? 1 : ClaimedCount + 1;
+
+        // 마지막 수령 날짜를 오늘의 날짜로 적는다
         LastClaimDate = today.Date;
         return true;
     }

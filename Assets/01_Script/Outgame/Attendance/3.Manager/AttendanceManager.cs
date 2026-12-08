@@ -7,6 +7,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
     private IDateProvider _dateProvider;
+    private IAttendanceRepository _repository;
     private Attendance _attendance;
 
     // 수령에 성공할 때마다 한 번 알린다
@@ -45,6 +46,14 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _rewardTable.Validate();
     }
 
+    // 이메일 계정의 출석 기록을 저장소에서 불러온다 (Load 전에는 처음 상태이고 저장하지 않는다)
+    public void Load(string email)
+    {
+        // 이메일 계정의 저장소를 만들고 기록을 불러온다
+        _repository = new PlayerPrefsAttendanceRepository(email);
+        _attendance = _repository.Load();
+    }
+
     // day일차의 보상을 돌려준다 (표의 GetReward에 맡긴다)
     public Currency GetReward(int day)
     {
@@ -67,6 +76,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         {
             return false;
         }
+
+        // 불러온 저장소가 있으면 바뀐 기록을 저장한다
+        _repository?.Save(_attendance);
 
         // 수령에 성공했으면 변경을 알린다
         OnAttendanceChanged?.Invoke();
