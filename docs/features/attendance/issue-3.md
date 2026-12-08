@@ -176,11 +176,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
 issues.md 이슈 3에서 옮겨 온 것이다. 구현 뒤 Play 모드에서 확인한다. LoginScene에서 시작해 로그인한 뒤 확인한다.
 
-- [ ] Given 계정 A로 오늘 1일차를 받은 상태에서, When 재생을 멈췄다가 다시 로그인해 출석 창을 열면, Then 1일차는 `Check`, `ClaimButton`은 비활성이다.
-- [ ] Given 계정 A로 오늘 1일차를 받은 상태에서, When 기기 날짜를 다음 날로 바꾸고 다시 재생하면, Then 2일차가 `Ready`이고, 받으면 젬이 20 는다.
-- [ ] Given 계정 A로 2일차까지 받은 상태에서, When 기기 날짜를 사흘 뒤로 바꾸고 다시 재생하면, Then 1일차로 돌아가지 않고 3일차가 `Ready`다.
-- [ ] Given 계정 A로 7일차까지 받은 날에, When 출석 창을 열면, Then 일곱 칸이 모두 `Check`이다. 기기 날짜를 다음 날로 바꾸고 다시 재생하면, Then 1일차만 `Ready`이고 나머지 체크는 사라진다.
-- [ ] Given 계정 A로 1일차를 받은 상태에서, When 같은 기기에서 계정 B로 로그인하면, Then B의 출석 창은 1일차가 `Ready`다.
+- [x] Given 계정 A로 오늘 1일차를 받은 상태에서, When 재생을 멈췄다가 다시 로그인해 출석 창을 열면, Then 1일차는 `Check`, `ClaimButton`은 비활성이다.
+- [x] Given 계정 A로 오늘 1일차를 받은 상태에서, When 기기 날짜를 다음 날로 바꾸고 다시 재생하면, Then 2일차가 `Ready`이고, 받으면 젬이 20 는다.
+- [x] Given 계정 A로 2일차까지 받은 상태에서, When 기기 날짜를 사흘 뒤로 바꾸고 다시 재생하면, Then 1일차로 돌아가지 않고 3일차가 `Ready`다.
+- [x] Given 계정 A로 7일차까지 받은 날에, When 출석 창을 열면, Then 일곱 칸이 모두 `Check`이다. 기기 날짜를 다음 날로 바꾸고 다시 재생하면, Then 1일차만 `Ready`이고 나머지 체크는 사라진다.
+- [x] Given 계정 A로 1일차를 받은 상태에서, When 같은 기기에서 계정 B로 로그인하면, Then B의 출석 창은 1일차가 `Ready`다.
 
 ## 자율 루프 STOP
 
