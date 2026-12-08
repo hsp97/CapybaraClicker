@@ -160,11 +160,15 @@ public class UI_AttendanceSlot : MonoBehaviour
 - [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 `double.NaN`이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
 - [x] [예외] `AttendanceRewardTableSO.Validate` — 5일차 종류가 `CurrencyType.Count`이면 메시지에 "5일차"가 들어간 `InvalidOperationException`을 던진다
 - [x] [예외] `AttendanceRewardTableSO.Validate` — 5일차 종류가 정의되지 않은 값(99)이면 메시지에 "5일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 마지막 줄인 7일차 수량이 0이면 메시지에 "7일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 첫 줄인 1일차 종류가 `CurrencyType.Count`이면 메시지에 "1일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 `double.NegativeInfinity`이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
 
 ### AttendanceRewardTableSO.GetReward
 
 - [x] [정상] `AttendanceRewardTableSO.GetReward` — 기획 표에서 1일차를 물으면 젬 10인 `Currency`를 돌려준다
 - [x] [정상] `AttendanceRewardTableSO.GetReward` — 기획 표에서 3일차를 물으면 골드 1,000,000인 `Currency`를 돌려준다
+- [x] [정상] `AttendanceRewardTableSO.GetReward` — 기획 표에서 2일차를 물으면 젬 20인 `Currency`를 돌려준다
 - [x] [경계] `AttendanceRewardTableSO.GetReward` — 기획 표에서 마지막 칸인 7일차를 물으면 젬 1000인 `Currency`를 돌려준다
 - [x] [예외] `AttendanceRewardTableSO.GetReward` — 0일차를 물으면 `ArgumentOutOfRangeException`을 던진다
 - [x] [예외] `AttendanceRewardTableSO.GetReward` — 8일차를 물으면 `ArgumentOutOfRangeException`을 던진다
@@ -179,7 +183,8 @@ public class UI_AttendanceSlot : MonoBehaviour
 | Given 재화 종류가 골드·젬이 아닌(`CurrencyType.Count`) 줄이 있는 표가 있을 때, When `Validate()`를 부르면, Then `InvalidOperationException`이 난다. | `Validate` [예외] 종류 `Count` |
 | 완료 조건 없음(시그니처의 실패하는 경우에서 나옴) | `Validate` [예외] 수량 NaN, [예외] 종류 99, `GetReward` [예외] 0일차, [예외] 8일차 |
 | 완료 조건 없음(경계값에서 나옴) | `Validate` [경계] 0줄, [경계] `1e-300`, [경계] `double.MaxValue`, `GetReward` [경계] 7일차 |
-| 완료 조건 없음(시그니처의 공개 멤버에서 나옴) | `AttendanceReward` [정상], `GetReward` [정상] 1일차, [정상] 3일차 |
+| 완료 조건 없음(시그니처의 공개 멤버에서 나옴) | `AttendanceReward` [정상], `GetReward` [정상] 1일차, [정상] 2일차, [정상] 3일차 |
+| 완료 조건 없음(ac-verifier 검증에서 더함: 첫·마지막 줄 위치, 음의 무한대) | `Validate` [경계] 7일차 수량 0, [경계] 1일차 종류 `Count`, [예외] 수량 음의 무한대 |
 
 ## Play로 확인
 

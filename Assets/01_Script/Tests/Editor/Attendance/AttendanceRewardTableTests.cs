@@ -171,6 +171,37 @@ public class AttendanceRewardTableTests
     }
 
     [Test]
+    public void Validate_마지막_줄인_7일차_수량이_0이면_메시지에_7일차가_들어간_InvalidOperationException을_던진다()
+    {
+        // 준비: 기획 표에서 마지막 줄인 7일차 수량만 0으로 바꾼다.
+        AttendanceRewardTableSO table = CreatePlanTableWithAmount(7, "0");
+
+        // 실행·확인: 7일차를 적은 예외가 나야 한다.
+        Assert.That(() => table.Validate(), Throws.TypeOf<InvalidOperationException>().With.Message.Contains("7일차"));
+    }
+
+    [Test]
+    public void Validate_첫_줄인_1일차_종류가_CurrencyTypeCount이면_메시지에_1일차가_들어간_InvalidOperationException을_던진다()
+    {
+        // 준비: 기획 표에서 첫 줄인 1일차 종류만 Count로 바꾼다.
+        AttendanceRewardTableSO table = CreatePlanTableWithType(1, (int)CurrencyType.Count);
+
+        // 실행·확인: 1일차를 적은 예외가 나야 한다.
+        Assert.That(() => table.Validate(), Throws.TypeOf<InvalidOperationException>().With.Message.Contains("1일차"));
+    }
+
+    [Test]
+    public void Validate_3일차_수량이_doubleNegativeInfinity이면_메시지에_3일차가_들어간_InvalidOperationException을_던진다()
+    {
+        // 준비: 기획 표에서 3일차 수량만 음의 무한대로 바꾸고, 직렬화 글자를 제대로 읽었는지 미리 확인한다.
+        AttendanceRewardTableSO table = CreatePlanTableWithAmount(3, "-Infinity");
+        Assume.That(JsonUtility.ToJson(table), Does.Contain("-Infinity"));
+
+        // 실행·확인: 3일차를 적은 예외가 나야 한다.
+        Assert.That(() => table.Validate(), Throws.TypeOf<InvalidOperationException>().With.Message.Contains("3일차"));
+    }
+
+    [Test]
     public void 기획_표에서_1일차를_물으면_젬_10인_Currency를_돌려준다()
     {
         // 준비: 기획 표로 테이블을 만든다.
@@ -181,6 +212,19 @@ public class AttendanceRewardTableTests
 
         // 확인: 젬 10이어야 한다.
         Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gem, 10)));
+    }
+
+    [Test]
+    public void 기획_표에서_2일차를_물으면_젬_20인_Currency를_돌려준다()
+    {
+        // 준비: 기획 표로 테이블을 만든다.
+        AttendanceRewardTableSO table = CreatePlanTable();
+
+        // 실행: 2일차 보상을 묻는다.
+        Currency reward = table.GetReward(2);
+
+        // 확인: 젬 20이어야 한다.
+        Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gem, 20)));
     }
 
     [Test]
