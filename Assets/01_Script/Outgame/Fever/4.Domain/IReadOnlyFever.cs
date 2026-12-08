@@ -1,0 +1,6 @@
+// 피버 상태를 읽기만 하는 인터페이스.
+public interface IReadOnlyFever
+{
+    // 게이지 비율(0~1)
+    float GaugeRatio { get; }
+}

@@ -102,23 +102,23 @@ public class UI_FeverGauge : MonoBehaviour
 기본 값: 누름 30, 시간 10, 배수 2.
 
 ### Fever
-- [ ] [정상] `Fever.GaugeRatio` — 처음 만든 상태면 0이다
-- [ ] [정상] `Fever.AddPress` — 처음 상태에서 한 번 부르면 true를 돌려주고 `GaugeRatio`는 1/30이다
-- [ ] [정상] `Fever.AddPress` — 처음 상태에서 15번 부르면 `GaugeRatio`는 0.5다
-- [ ] [경계] `Fever.AddPress` — 처음 상태에서 29번 부르면 `GaugeRatio`는 29/30이다
-- [ ] [경계] `Fever.AddPress` — 처음 상태에서 29번 부르면 매번 true를 돌려준다
-- [ ] [경계] `Fever.GaugeRatio` — 누름 60인 값으로 한 번 부르면 `GaugeRatio`는 1/60이다(비율이 기획 값을 따른다)
-- [ ] [경계] `Fever` 생성자 — 누름 1, 시간 0.01, 배수 1인 가장 작은 값은 예외 없이 만들어진다
-- [ ] [예외] `Fever` 생성자 — `spec`이 null이면 `ArgumentNullException`이다
-- [ ] [예외] `Fever` 생성자 — 누름 0이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 누름이 음수(-1)이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 시간 0이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 시간이 음수(-1)이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 시간이 NaN이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 시간이 무한대이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 배수 0.9이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 배수가 NaN이면 `ArgumentException`이다
-- [ ] [예외] `Fever` 생성자 — 배수가 무한대이면 `ArgumentException`이다
+- [x] [정상] `Fever.GaugeRatio` — 처음 만든 상태면 0이다
+- [x] [정상] `Fever.AddPress` — 처음 상태에서 한 번 부르면 true를 돌려주고 `GaugeRatio`는 1/30이다
+- [x] [정상] `Fever.AddPress` — 처음 상태에서 15번 부르면 `GaugeRatio`는 0.5다
+- [x] [경계] `Fever.AddPress` — 처음 상태에서 29번 부르면 `GaugeRatio`는 29/30이다
+- [x] [경계] `Fever.AddPress` — 처음 상태에서 29번 부르면 매번 true를 돌려준다
+- [x] [경계] `Fever.GaugeRatio` — 누름 60인 값으로 한 번 부르면 `GaugeRatio`는 1/60이다(비율이 기획 값을 따른다)
+- [x] [경계] `Fever` 생성자 — 누름 1, 시간 0.01, 배수 1인 가장 작은 값은 예외 없이 만들어진다
+- [x] [예외] `Fever` 생성자 — `spec`이 null이면 `ArgumentNullException`이다
+- [x] [예외] `Fever` 생성자 — 누름 0이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 누름이 음수(-1)이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 시간 0이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 시간이 음수(-1)이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 시간이 NaN이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 시간이 무한대이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 배수 0.9이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 배수가 NaN이면 `ArgumentException`이다
+- [x] [예외] `Fever` 생성자 — 배수가 무한대이면 `ArgumentException`이다
 
 ## 완료 조건 대조
 
