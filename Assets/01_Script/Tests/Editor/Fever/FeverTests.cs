@@ -492,6 +492,141 @@ public class FeverTests
         Assert.That(fever.GaugeRatio, Is.EqualTo(0.5f).Within(1e-6f));
     }
 
+    [Test]
+    public void DamageMultiplier_처음_상태에서는_1이다()
+    {
+        // 준비: 기본 값으로 Fever를 만든다.
+        Fever fever = new Fever(CreateSpec());
+
+        // 실행: 대미지 배수를 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 1이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(1.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_피버_중이면_2다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 대미지 배수를 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 2여야 한다.
+        Assert.That(multiplier, Is.EqualTo(2.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_피버_중에_Tick_10f로_피버를_끝내면_1이다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 10초를 흘려 피버를 끝낸다.
+        fever.Tick(10f);
+
+        // 확인: 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_배수_3인_값으로_만든_피버_중이면_3이다()
+    {
+        // 준비: 배수 3인 값으로 Fever를 만들고 30번 눌러 피버 중으로 만든다.
+        Fever fever = new Fever(CreateSpec(damageMultiplier: "3"));
+        PressRepeatedly(fever, PressesToFull);
+
+        // 실행: 대미지 배수를 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 3이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(3.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_29번_누른_상태면_1이다()
+    {
+        // 준비: 기본 값으로 Fever를 만들고 29번 누른다.
+        Fever fever = new Fever(CreateSpec());
+        PressRepeatedly(fever, 29);
+
+        // 실행: 대미지 배수를 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 가득 차기 직전이라 1이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(1.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_피버_중에_Tick_9점9f를_부른_뒤에도_2다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 9.9초를 흘린다.
+        fever.Tick(9.9f);
+
+        // 확인: 아직 피버 중이라 2여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_피버_중에_AddPress를_부른_뒤에도_2다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 한 번 더 누른다.
+        fever.AddPress();
+
+        // 확인: 2 그대로여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_피버가_끝난_뒤_AddPress를_한_번_부르면_1이다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+        fever.Tick(10f);
+
+        // 실행: 한 번 누른다.
+        fever.AddPress();
+
+        // 확인: 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_배수_1인_값으로_만든_피버_중이면_1이다()
+    {
+        // 준비: 배수 1인 값으로 Fever를 만들고 30번 눌러 피버 중으로 만든다.
+        Fever fever = new Fever(CreateSpec(damageMultiplier: "1"));
+        PressRepeatedly(fever, PressesToFull);
+
+        // 실행: 대미지 배수를 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 1이어야 한다.
+        Assert.That(multiplier, Is.EqualTo(1.0));
+    }
+
+    [Test]
+    public void DamageMultiplier_15번_누른_피버가_아닌_상태에서_Tick_5f를_부른_뒤에도_1이다()
+    {
+        // 준비: 15번 누른 Fever를 만든다.
+        Fever fever = new Fever(CreateSpec());
+        PressRepeatedly(fever, 15);
+
+        // 실행: 5초를 흘린다.
+        fever.Tick(5f);
+
+        // 확인: 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1.0));
+    }
+
     private static Fever CreateFeverInProgress()
     {
         // 기본 값으로 Fever를 만들고 30번 눌러 피버 중으로 만든다.

@@ -14,6 +14,9 @@ public class Fever : IReadOnlyFever
     // 피버 중이면 true
     public bool IsFever => _remainingTime > 0f;
 
+    // 피버 중이면 기획 값의 배수, 아니면 1
+    public double DamageMultiplier => IsFever ? _spec.DamageMultiplier : 1.0;
+
     // 기획 값으로 만든다. 잘못된 값이면 예외를 던진다.
     public Fever(FeverSpec spec)
     {

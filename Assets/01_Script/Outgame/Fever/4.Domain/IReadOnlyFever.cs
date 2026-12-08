@@ -6,4 +6,7 @@ public interface IReadOnlyFever
 
     // 피버 중이면 true
     bool IsFever { get; }
+
+    // 피버 중이면 FeverSpec.DamageMultiplier, 아니면 1
+    double DamageMultiplier { get; }
 }
