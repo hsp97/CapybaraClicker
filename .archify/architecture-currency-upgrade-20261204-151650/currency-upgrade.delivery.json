@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c3648018-cf16-4d4b-a2d2-899dc9874177",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\1997h\\project\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151650\\candidate.json",
+  "output": "C:\\Users\\1997h\\project\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151650\\currency-upgrade.html",
+  "specification": {
+    "sha256": "5587cc52b485d1ab8f34417410f8431fb1407e46be483c7f1bd1027f41d813d2",
+    "bytes": 17594
+  },
+  "artifact": {
+    "sha256": "099eec00b2552941a52142aece3f679ad4de9af15fc8c546e77464e949f76eb6",
+    "bytes": 998696
+  }
+}
