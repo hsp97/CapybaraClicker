@@ -1,12 +1,27 @@
 using System;
 using UnityEngine;
 
-// 출석 보상 표를 들고, 일차별 보상을 내보내는 매니저 (이슈 1 범위)
+// 출석 상태와 보상 표를 들고, 받기와 일차별 보상을 내보내는 매니저
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
-    // 표가 연결되어 있는지와 표의 규칙을 시작할 때 확인한다
+    private IDateProvider _dateProvider;
+    private Attendance _attendance;
+
+    // 수령에 성공할 때마다 한 번 알린다
+    public event Action OnAttendanceChanged;
+
+    // 출석 상태를 읽기 전용으로 내보낸다
+    public IReadOnlyAttendance Attendance => _attendance;
+
+    // 오늘 받을 수 있는지 돌려준다
+    public bool CanClaimToday => _attendance.CanClaim(_dateProvider.Today);
+
+    // 오늘 받을 일차를 돌려준다
+    public int TodayDay => _attendance.GetTodayDay(_dateProvider.Today);
+
+    // 날짜 제공자와 출석 상태를 만들고, 표가 연결되어 있는지와 표의 규칙을 시작할 때 확인한다
     protected override void Awake()
     {
         // 싱글톤으로 등록하고, 중복된 인스턴스면 확인을 건너뛴다
@@ -15,6 +30,10 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         {
             return;
         }
+
+        // 날짜 제공자와 출석 상태를 만든다
+        _dateProvider = new DeviceDateProvider();
+        _attendance = new Attendance();
 
         // 표가 연결되지 않았으면 무엇이 빠졌는지 알린다
         if (_rewardTable == null)
@@ -31,5 +50,26 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // 범위 검사와 변환은 표에 맡긴다
         return _rewardTable.GetReward(day);
+    }
+
+    // day일차 칸의 상태를 돌려준다
+    public AttendanceSlotState GetSlotState(int day)
+    {
+        // 판정은 엔티티에 맡긴다
+        return _attendance.GetSlotState(day, _dateProvider.Today);
+    }
+
+    // 받기를 시도하고, 성공하면 OnAttendanceChanged를 내고 true를 돌려준다
+    public bool TryClaim()
+    {
+        // 엔티티가 거절하면 알리지 않고 false를 돌려준다
+        if (!_attendance.TryClaim(_dateProvider.Today))
+        {
+            return false;
+        }
+
+        // 수령에 성공했으면 변경을 알린다
+        OnAttendanceChanged?.Invoke();
+        return true;
     }
 }
