@@ -204,6 +204,302 @@ public class FeverTests
         Assert.That(() => new Fever(spec), Throws.TypeOf<ArgumentException>());
     }
 
+    [Test]
+    public void AddPress_처음_상태에서_30번_부르면_30번째에_true를_돌려준다()
+    {
+        // 준비: 기본 값으로 Fever를 만들고 29번 누른다.
+        Fever fever = new Fever(CreateSpec());
+        PressRepeatedly(fever, 29);
+
+        // 실행: 30번째로 누른다.
+        bool result = fever.AddPress();
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void AddPress_처음_상태에서_30번_부르면_IsFever가_true다()
+    {
+        // 준비: 기본 값으로 Fever를 만든다.
+        Fever fever = new Fever(CreateSpec());
+
+        // 실행: 30번 누른다.
+        PressRepeatedly(fever, 30);
+
+        // 확인: 피버 중이어야 한다.
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void GaugeRatio_처음_상태에서_30번_부르면_1이다()
+    {
+        // 준비: 기본 값으로 Fever를 만든다.
+        Fever fever = new Fever(CreateSpec());
+
+        // 실행: 30번 누른다.
+        PressRepeatedly(fever, 30);
+
+        // 확인: 1이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void IsFever_처음_상태에서_29번_부르면_false다()
+    {
+        // 준비: 기본 값으로 Fever를 만든다.
+        Fever fever = new Fever(CreateSpec());
+
+        // 실행: 29번 누른다.
+        PressRepeatedly(fever, 29);
+
+        // 확인: 피버가 아니어야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void AddPress_피버_중에_부르면_false를_돌려준다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 한 번 더 누른다.
+        bool result = fever.AddPress();
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void GaugeRatio_피버_중에_AddPress를_부르면_1로_그대로다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 한 번 더 누른다.
+        fever.AddPress();
+
+        // 확인: 1 그대로여야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void AddPress_피버_중에_30번_더_누르고_피버가_끝나면_GaugeRatio는_0이다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 30번 더 누르고 피버를 끝낸다.
+        PressRepeatedly(fever, 30);
+        fever.Tick(10f);
+
+        // 확인: 누름이 모이지 않아 0이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void IsFever_피버가_끝난_뒤_29번_누르면_false다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+        fever.Tick(10f);
+
+        // 실행: 29번 누른다.
+        PressRepeatedly(fever, 29);
+
+        // 확인: 피버가 아니어야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void AddPress_피버가_끝난_뒤_30번_누르면_30번째에_true를_돌려주고_IsFever가_다시_true다()
+    {
+        // 준비: 피버가 끝난 Fever를 만들고 29번 누른다.
+        Fever fever = CreateFeverInProgress();
+        fever.Tick(10f);
+        PressRepeatedly(fever, 29);
+
+        // 실행: 30번째로 누른다.
+        bool result = fever.AddPress();
+
+        // 확인: true를 돌려주고 다시 피버 중이어야 한다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void GaugeRatio_피버가_끝난_뒤_AddPress를_부르면_30분의_1부터_다시_찬다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+        fever.Tick(10f);
+
+        // 실행: 한 번 누른다.
+        fever.AddPress();
+
+        // 확인: 1/30이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f / 30f).Within(1e-6f));
+    }
+
+    [Test]
+    public void Tick_피버_중에_10f를_부르면_true를_돌려준다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 10초를 흘린다.
+        bool result = fever.Tick(10f);
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void IsFever_피버_중에_Tick_10f를_부르면_false가_된다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 10초를 흘린다.
+        fever.Tick(10f);
+
+        // 확인: 피버가 아니어야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void GaugeRatio_피버_중에_Tick_10f를_부르면_0이_된다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 10초를 흘린다.
+        fever.Tick(10f);
+
+        // 확인: 0이어야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void Tick_피버_중에_9점9f를_부르면_false를_돌려준다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 9.9초를 흘린다.
+        bool result = fever.Tick(9.9f);
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void IsFever_피버_중에_Tick_9점9f를_부르면_true로_그대로다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 9.9초를 흘린다.
+        fever.Tick(9.9f);
+
+        // 확인: 피버 중 그대로여야 한다.
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void Tick_피버_중에_4f를_두_번_부르면_두_번_모두_false다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 4초를 두 번 흘린다.
+        bool first = fever.Tick(4f);
+        bool second = fever.Tick(4f);
+
+        // 확인: 두 번 모두 false여야 한다.
+        Assert.That(first, Is.False);
+        Assert.That(second, Is.False);
+    }
+
+    [Test]
+    public void Tick_피버_중에_4f를_두_번_부른_뒤_2f를_부르면_true를_돌려준다()
+    {
+        // 준비: 4초를 두 번 흘린 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+        fever.Tick(4f);
+        fever.Tick(4f);
+
+        // 실행: 2초를 흘린다.
+        bool result = fever.Tick(2f);
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void IsFever_피버_중에_Tick_4f_4f_2f를_부르면_false가_된다()
+    {
+        // 준비: 피버 중인 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+
+        // 실행: 4초, 4초, 2초를 흘린다.
+        fever.Tick(4f);
+        fever.Tick(4f);
+        fever.Tick(2f);
+
+        // 확인: 피버가 아니어야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void Tick_피버가_끝난_직후_1f를_한_번_더_부르면_false다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateFeverInProgress();
+        fever.Tick(10f);
+
+        // 실행: 1초를 더 흘린다.
+        bool result = fever.Tick(1f);
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void Tick_피버가_아닌_상태에서_5f를_부르면_false를_돌려준다()
+    {
+        // 준비: 기본 값으로 Fever를 만든다.
+        Fever fever = new Fever(CreateSpec());
+
+        // 실행: 5초를 흘린다.
+        bool result = fever.Tick(5f);
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void GaugeRatio_15번_누른_피버가_아닌_상태에서_Tick_5f를_부르면_0점5로_그대로다()
+    {
+        // 준비: 15번 누른 Fever를 만든다.
+        Fever fever = new Fever(CreateSpec());
+        PressRepeatedly(fever, 15);
+
+        // 실행: 5초를 흘린다.
+        fever.Tick(5f);
+
+        // 확인: 0.5 그대로여야 한다.
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.5f).Within(1e-6f));
+    }
+
+    private static Fever CreateFeverInProgress()
+    {
+        // 기본 값으로 Fever를 만들고 30번 눌러 피버 중으로 만든다.
+        Fever fever = new Fever(CreateSpec());
+        PressRepeatedly(fever, PressesToFull);
+        return fever;
+    }
+
     private static void PressRepeatedly(Fever fever, int count)
     {
         // 지정한 횟수만큼 누른다.

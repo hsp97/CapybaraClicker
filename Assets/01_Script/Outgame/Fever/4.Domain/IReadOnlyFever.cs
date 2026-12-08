@@ -3,4 +3,7 @@ public interface IReadOnlyFever
 {
     // 게이지 비율(0~1)
     float GaugeRatio { get; }
+
+    // 피버 중이면 true
+    bool IsFever { get; }
 }

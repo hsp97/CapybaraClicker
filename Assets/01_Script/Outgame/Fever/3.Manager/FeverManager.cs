@@ -33,6 +33,15 @@ public class FeverManager : SingletonBehaviour<FeverManager>
         _fever = new Fever(_specTable.Spec);
     }
 
+    private void Update()
+    {
+        // 피버가 끝난 프레임에만 알린다
+        if (_fever.Tick(Time.deltaTime))
+        {
+            OnFeverChanged?.Invoke();
+        }
+    }
+
     // 손으로 누른 횟수를 하나 올리고, 바뀌었으면 알린다.
     public void AddPress()
     {

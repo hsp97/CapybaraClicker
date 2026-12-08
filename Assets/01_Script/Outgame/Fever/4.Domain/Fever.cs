@@ -5,9 +5,14 @@ public class Fever : IReadOnlyFever
 {
     private readonly FeverSpec _spec;
     private int _pressCount;
+    private float _remainingTime;
 
     // 누름 횟수 ÷ 가득 차는 데 필요한 횟수
-    public float GaugeRatio => (float)_pressCount / _spec.PressesToFull;
+    // 피버 중이면 1
+    public float GaugeRatio => IsFever ? 1f : (float)_pressCount / _spec.PressesToFull;
+
+    // 피버 중이면 true
+    public bool IsFever => _remainingTime > 0f;
 
     // 기획 값으로 만든다. 잘못된 값이면 예외를 던진다.
     public Fever(FeverSpec spec)
@@ -40,11 +45,45 @@ public class Fever : IReadOnlyFever
         _spec = spec;
     }
 
-    // 누름 횟수를 하나 올리고 true를 돌려준다.
+    // 피버 중이면 false, 아니면 누름 횟수를 올리고 true를 돌려준다. 가득 차면 피버를 시작한다.
     public bool AddPress()
     {
+        // 피버 중이면 누름을 모으지 않는다
+        if (IsFever)
+        {
+            return false;
+        }
+
         // 횟수를 하나 올린다
         _pressCount++;
+
+        // 가득 차면 횟수를 비우고 피버를 시작한다
+        if (_pressCount >= _spec.PressesToFull)
+        {
+            _pressCount = 0;
+            _remainingTime = _spec.DurationSeconds;
+        }
+
         return true;
+    }
+
+    // 시간을 흘려 보내고 피버가 끝난 순간에만 true를 돌려준다.
+    public bool Tick(float deltaTime)
+    {
+        // 피버가 아니면 아무것도 하지 않는다
+        if (!IsFever)
+        {
+            return false;
+        }
+
+        // 남은 시간을 줄이고 0 이하가 되면 끝낸다
+        _remainingTime -= deltaTime;
+        if (_remainingTime <= 0f)
+        {
+            _remainingTime = 0f;
+            return true;
+        }
+
+        return false;
     }
 }
