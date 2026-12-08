@@ -144,30 +144,30 @@ public class UI_AttendanceSlot : MonoBehaviour
 
 ### AttendanceReward
 
-- [ ] [정상] `AttendanceReward.Type`, `AttendanceReward.Amount` — 직렬화 값이 젬 10인 줄이면 `Type`은 `Gem`, `Amount`는 10이다
+- [x] [정상] `AttendanceReward.Type`, `AttendanceReward.Amount` — 직렬화 값이 젬 10인 줄이면 `Type`은 `Gem`, `Amount`는 10이다
 
 ### AttendanceRewardTableSO.Validate
 
-- [ ] [정상] `AttendanceRewardTableSO.Validate` — 기획 표 7줄이면 예외를 던지지 않는다
-- [ ] [경계] `AttendanceRewardTableSO.Validate` — 줄이 0개이면 `InvalidOperationException`을 던진다
-- [ ] [경계] `AttendanceRewardTableSO.Validate` — 7줄 중 한 줄의 수량이 0보다 큰 가장 작은 값(`double.Epsilon`)이면 예외를 던지지 않는다
-- [ ] [경계] `AttendanceRewardTableSO.Validate` — 7줄 중 한 줄의 수량이 `double.MaxValue`이면 예외를 던지지 않는다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 줄이 6개이면 `InvalidOperationException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 줄이 8개이면 `InvalidOperationException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 0이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 -1이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 `double.PositiveInfinity`이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 `double.NaN`이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 5일차 종류가 `CurrencyType.Count`이면 메시지에 "5일차"가 들어간 `InvalidOperationException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 5일차 종류가 정의되지 않은 값(99)이면 메시지에 "5일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [정상] `AttendanceRewardTableSO.Validate` — 기획 표 7줄이면 예외를 던지지 않는다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 줄이 0개이면 `InvalidOperationException`을 던진다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 7줄 중 한 줄의 수량이 0보다 큰 아주 작은 값(`1e-300`, JsonUtility가 `double.Epsilon`을 0으로 읽어 대신 씀)이면 예외를 던지지 않는다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 7줄 중 한 줄의 수량이 `double.MaxValue`이면 예외를 던지지 않는다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 줄이 6개이면 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 줄이 8개이면 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 0이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 -1이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 `double.PositiveInfinity`이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 수량이 `double.NaN`이면 메시지에 "3일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 5일차 종류가 `CurrencyType.Count`이면 메시지에 "5일차"가 들어간 `InvalidOperationException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 5일차 종류가 정의되지 않은 값(99)이면 메시지에 "5일차"가 들어간 `InvalidOperationException`을 던진다
 
 ### AttendanceRewardTableSO.GetReward
 
-- [ ] [정상] `AttendanceRewardTableSO.GetReward` — 기획 표에서 1일차를 물으면 젬 10인 `Currency`를 돌려준다
-- [ ] [정상] `AttendanceRewardTableSO.GetReward` — 기획 표에서 3일차를 물으면 골드 1,000,000인 `Currency`를 돌려준다
-- [ ] [경계] `AttendanceRewardTableSO.GetReward` — 기획 표에서 마지막 칸인 7일차를 물으면 젬 1000인 `Currency`를 돌려준다
-- [ ] [예외] `AttendanceRewardTableSO.GetReward` — 0일차를 물으면 `ArgumentOutOfRangeException`을 던진다
-- [ ] [예외] `AttendanceRewardTableSO.GetReward` — 8일차를 물으면 `ArgumentOutOfRangeException`을 던진다
+- [x] [정상] `AttendanceRewardTableSO.GetReward` — 기획 표에서 1일차를 물으면 젬 10인 `Currency`를 돌려준다
+- [x] [정상] `AttendanceRewardTableSO.GetReward` — 기획 표에서 3일차를 물으면 골드 1,000,000인 `Currency`를 돌려준다
+- [x] [경계] `AttendanceRewardTableSO.GetReward` — 기획 표에서 마지막 칸인 7일차를 물으면 젬 1000인 `Currency`를 돌려준다
+- [x] [예외] `AttendanceRewardTableSO.GetReward` — 0일차를 물으면 `ArgumentOutOfRangeException`을 던진다
+- [x] [예외] `AttendanceRewardTableSO.GetReward` — 8일차를 물으면 `ArgumentOutOfRangeException`을 던진다
 
 ## 완료 조건 대조
 
@@ -178,7 +178,7 @@ public class UI_AttendanceSlot : MonoBehaviour
 | Given 수량이 0, 음수, 무한대인 줄이 있는 표가 있을 때, When `Validate()`를 부르면, Then 몇 번째 줄이 틀렸는지 적은 `InvalidOperationException`이 난다. | `Validate` [예외] 수량 0, [예외] 수량 -1, [예외] 수량 무한대 |
 | Given 재화 종류가 골드·젬이 아닌(`CurrencyType.Count`) 줄이 있는 표가 있을 때, When `Validate()`를 부르면, Then `InvalidOperationException`이 난다. | `Validate` [예외] 종류 `Count` |
 | 완료 조건 없음(시그니처의 실패하는 경우에서 나옴) | `Validate` [예외] 수량 NaN, [예외] 종류 99, `GetReward` [예외] 0일차, [예외] 8일차 |
-| 완료 조건 없음(경계값에서 나옴) | `Validate` [경계] 0줄, [경계] `double.Epsilon`, [경계] `double.MaxValue`, `GetReward` [경계] 7일차 |
+| 완료 조건 없음(경계값에서 나옴) | `Validate` [경계] 0줄, [경계] `1e-300`, [경계] `double.MaxValue`, `GetReward` [경계] 7일차 |
 | 완료 조건 없음(시그니처의 공개 멤버에서 나옴) | `AttendanceReward` [정상], `GetReward` [정상] 1일차, [정상] 3일차 |
 
 ## Play로 확인
