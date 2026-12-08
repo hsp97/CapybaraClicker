@@ -178,7 +178,7 @@
 - `2.UseCase`의 `ClaimAttendanceRewardUseCase`
   - `CanExecute()`: `AttendanceManager.Instance.CanClaimToday`
   - `Execute()`: `CanExecute()`를 다시 확인하고, 오늘 일차의 보상을 읽은 뒤 `AttendanceManager.TryClaim()`이 성공했을 때만 `CurrencyManager.AddCurrency(보상)`를 부른다.
-- TODO: 변경 이벤트의 시그니처. CLAUDE.md는 `public event Action OnXxxChanged`를, `outgame.md`는 바뀐 종류를 담은 `event Action<T>`를 예로 든다. 출석은 종류가 하나뿐이라 둘 중 어느 쪽을 따를지 정해야 한다.
+- 변경 이벤트는 `public event Action OnAttendanceChanged`로 한다. 출석은 바뀌는 종류가 하나뿐이라 `event Action<T>`에 담을 값이 없고, CLAUDE.md의 `OnXxxChanged` 규칙과 이름이 맞는다. 종류가 여럿인 업그레이드·재화와 달리 출석은 인자가 필요 없다.
 
 **Alternatives**
 
