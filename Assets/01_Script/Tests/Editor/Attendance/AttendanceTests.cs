@@ -599,4 +599,32 @@ public class AttendanceTests
         // 준비와 실행, 확인: 0칸에 날짜 D이면 ArgumentException이어야 한다.
         Assert.That(() => new Attendance(0, D), Throws.TypeOf<ArgumentException>());
     }
+
+    [Test]
+    public void CanClaim_D에_받은_상태에서_D_빼기_1에_부르면_false다()
+    {
+        // 준비: D에 1칸째를 받은 상태를 만든다.
+        Attendance attendance = CreateAttendanceClaimedUntil(1, D);
+
+        // 실행: 시계를 하루 되돌린 D-1에 받을 수 있는지 묻는다.
+        bool canClaim = attendance.CanClaim(D.AddDays(-1));
+
+        // 확인: false여야 한다.
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void TryClaim_D에_받은_상태에서_D_빼기_1에_부르면_false를_돌려주고_상태가_바뀌지_않는다()
+    {
+        // 준비: D에 1칸째를 받은 상태를 만든다.
+        Attendance attendance = CreateAttendanceClaimedUntil(1, D);
+
+        // 실행: D-1에 받기를 시도한다.
+        bool claimed = attendance.TryClaim(D.AddDays(-1));
+
+        // 확인: false이고 받은 칸과 마지막 수령 날짜가 그대로여야 한다.
+        Assert.That(claimed, Is.False);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(D));
+    }
 }

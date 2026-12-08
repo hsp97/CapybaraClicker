@@ -9,6 +9,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private IDateProvider _dateProvider;
     private IAttendanceRepository _repository;
     private Attendance _attendance;
+    private DateTime _lastCheckedDate;
 
     // 수령에 성공할 때마다 한 번 알린다
     public event Action OnAttendanceChanged;
@@ -35,6 +36,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 날짜 제공자와 출석 상태를 만든다
         _dateProvider = new DeviceDateProvider();
         _attendance = new Attendance();
+        _lastCheckedDate = _dateProvider.Today;
 
         // 표가 연결되지 않았으면 무엇이 빠졌는지 알린다
         if (_rewardTable == null)
@@ -52,6 +54,41 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 이메일 계정의 저장소를 만들고 기록을 불러온다
         _repository = new PlayerPrefsAttendanceRepository(email);
         _attendance = _repository.Load();
+
+        // 시계가 마지막 수령 날짜보다 이전이면 경고를 남긴다
+        WarnIfClockRolledBack(_dateProvider.Today);
+    }
+
+    // 앱으로 돌아왔을 때 날짜가 바뀌었으면 변경 이벤트를 한 번 낸다
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱을 떠날 때나 Awake 전에는 아무것도 하지 않는다
+        if (!hasFocus || _attendance == null)
+        {
+            return;
+        }
+
+        // 마지막으로 확인한 날짜와 같으면 알리지 않는다
+        DateTime today = _dateProvider.Today;
+        if (today == _lastCheckedDate)
+        {
+            return;
+        }
+
+        // 날짜가 바뀌었으면 기록하고, 시계 역행을 확인한 뒤 한 번 알린다
+        _lastCheckedDate = today;
+        WarnIfClockRolledBack(today);
+        OnAttendanceChanged?.Invoke();
+    }
+
+    // 오늘이 마지막 수령 날짜보다 이전이면 경고 로그 한 줄을 남긴다
+    private void WarnIfClockRolledBack(DateTime today)
+    {
+        // 마지막 수령 날짜가 있고 오늘보다 뒤이면 시계가 되돌려진 것이다
+        if (_attendance.LastClaimDate.HasValue && _attendance.LastClaimDate.Value.Date > today.Date)
+        {
+            Debug.LogWarning("기기 시계가 마지막 출석 수령 날짜보다 이전입니다. 오늘은 보상을 받을 수 없습니다.");
+        }
     }
 
     // day일차의 보상을 돌려준다 (표의 GetReward에 맡긴다)
