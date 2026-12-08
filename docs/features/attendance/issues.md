@@ -8,10 +8,10 @@
 | --- | --- | --- | --- |
 | 1 | 출석 창을 열어 7일 보상 보기 | 버튼으로 창을 열고 닫으며 일곱 칸의 보상을 본다 | 없음 |
 | 2 | 오늘 보상 받기 | 오늘 칸에서 보상을 받으면 재화가 늘고 칸이 체크된다 | 변경 이벤트 시그니처(ADR-4 TODO) |
-| 3 | 출석 기록을 계정별로 저장하고 다음 날 이어 받기 | 다시 켜도 기록이 남고, 다음 날 다음 칸을 받는다 | 이메일을 넘겨줄 주체, 로그인하지 않은 상태(ADR-5 TODO) |
+| 3 | 출석 기록을 계정별로 저장하고 다음 날 이어 받기 | 다시 켜도 기록이 남고, 다음 날 다음 칸을 받는다 | 없음(ADR-5에서 정함) |
 | 4 | 받을 보상이 있으면 창 자동 열기와 `RedDot` | 들어오자마자 창이 열리고 버튼에 알림 점이 보인다 | 없음 |
 | 5 | 앱 복귀 때 날짜 변경 반영과 시계 역행 경고 | 날짜가 바뀐 뒤 돌아오면 알림 점과 버튼이 바뀐다 | 없음 |
-| 6 | 골드·젬을 계정별로 저장 | 다른 계정으로 로그인하면 재화가 따로 보인다 | 이슈 3에서 정한 이메일 경로 |
+| 6 | 골드·젬을 계정별로 저장 | 다른 계정으로 로그인하면 재화가 따로 보인다 | 재화 저장소가 이메일을 받는 방식 |
 
 ---
 
@@ -104,10 +104,12 @@ Play로 확인
 
 - `4.Domain`: `Attendance`에 다음 날·결석·7일 순환 규칙과, 저장값으로 만들 때의 생성자 검사를 더한다.
 - `5.Repository`: `IAttendanceRepository`, `PlayerPrefsAttendanceRepository`(키 `Attendance_<이메일>_ClaimedCount`, `Attendance_<이메일>_LastClaimDate`, 날짜는 `yyyy-MM-dd`, 깨진 값은 처음 상태로)
-- `3.Manager`: `AttendanceManager`가 `Awake`에서 기록을 불러오고, `TryClaim()`에서 저장한 뒤 이벤트를 낸다.
+- `2.UseCase`: `LoadAttendanceUseCase`가 `AccountManager.Instance.Email`을 읽어 `AttendanceManager.Load(string email)`에 넘긴다. 이메일이 없으면 `InvalidOperationException`을 던진다(ADR-5).
+- `3.Manager`: `AttendanceManager`가 `Load(string email)`에서 저장소를 만들어 기록을 불러오고, `TryClaim()`에서 저장한 뒤 이벤트를 낸다. `Load` 전에는 처음 상태를 들고 저장하지 않는다.
+- `UI`: `UI_AttendanceButton`이 `Start`에서 `LoadAttendanceUseCase`를 실행한다.
 - 테스트: `Tests/Editor/Attendance/PlayerPrefsAttendanceRepositoryTests.cs`. 테스트용 이메일 키만 쓰고, 끝나면 지운다.
 
-먼저 정할 것: 저장소가 이메일을 어디서 받는지, 로그인하지 않은 상태의 처리(ADR-5 TODO)
+먼저 정할 것: 없음(ADR-5에서 정함)
 
 관련 결정: ADR-1, ADR-5
 
@@ -205,7 +207,7 @@ Play로 확인 (기기에서 날짜를 바꿔 확인한다. 날짜 변경 도구
 
 작업 범위
 
-- `Outgame/Currency/5.Repository/PlayerPrefsCurrencyRepository.cs`: 키를 `Currency_<이메일>_<종류>`로 바꾼다. 이메일은 이슈 3에서 정한 경로로 받는다.
+- `Outgame/Currency/5.Repository/PlayerPrefsCurrencyRepository.cs`: 키를 `Currency_<이메일>_<종류>`로 바꾼다. 이메일은 이슈 3에서 정한 경로(유스케이스가 넘긴다)로 받는다. 재화 저장소가 이메일을 받는 방식(생성자 주입 등)은 이 이슈에서 `CurrencyManager`의 현재 코드에 맞춰 정한다.
 - 테스트: `Tests/Editor/Currency/PlayerPrefsCurrencyRepositoryTests.cs`. 테스트용 이메일 키만 쓰고, 끝나면 지운다.
 
 관련 결정: ADR-5

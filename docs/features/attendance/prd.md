@@ -206,12 +206,17 @@
 - 키에 이메일을 넣는다: 출석은 `Attendance_<이메일>_ClaimedCount`와 `Attendance_<이메일>_LastClaimDate`, 재화는 `Currency_<이메일>_<종류>`.
 - 날짜는 `yyyy-MM-dd` 문자열로 저장한다. 불러온 값이 깨졌으면(범위 밖, 날짜 파싱 실패, 칸 수와 날짜가 서로 맞지 않음) 처음 상태(0칸, 날짜 없음)로 바로잡는다.
 - 잦은 저장이 아니므로 출석 저장도 `PlayerPrefs.Save`를 하지 않는 기존 방식을 따른다.
-- TODO: 저장소가 이메일을 어디서 받는지. 매니저가 `AccountManager`를 부르면 매니저끼리 부르지 않는다는 규칙에 어긋나고, 저장소가 `AccountManager`를 읽으면 아래 계층이 위 계층을 참조하게 된다. 둘 다 규칙과 맞지 않아 이메일을 넘겨줄 주체를 정해야 한다.
+- 이메일은 유스케이스가 넘긴다. `2.UseCase`의 `LoadAttendanceUseCase`가 `AccountManager.Instance.Email`을 읽어 `AttendanceManager.Instance.Load(string email)`에 넘기고, 매니저는 받은 이메일로 `PlayerPrefsAttendanceRepository`를 만들어 기록을 불러온다. 매니저는 `AccountManager`를 부르지 않고, 저장소는 이메일을 생성자로만 받는다.
+- `UI_AttendanceButton`이 `Start`에서 `LoadAttendanceUseCase`를 한 번 실행한다. 출석 창과 칸은 꺼진 채 시작해 버튼이 연 뒤에야 `Start`가 돌기 때문에, 기록을 불러온 뒤에 매니저를 읽는다.
+- `Load`가 불리기 전에는 `AttendanceManager`가 처음 상태(0칸, 날짜 없음)를 들고, 저장하지 않는다.
 - 기존 `Currency_<종류>` 값은 계정 키로 옮기지 않는다(4장). 새 키에 값이 없으면 0에서 시작한다.
-- TODO: 로그인하지 않은 상태(에디터에서 GameScene을 바로 재생하는 경우 등)에서 이메일이 없을 때의 처리. 예외로 막을지, 임시 키를 쓸지 정해야 한다.
+- 로그인하지 않아 이메일이 없으면(`AccountManager.Email`이 `null`이거나 빈 문자열) `LoadAttendanceUseCase`가 `InvalidOperationException`을 던진다. 임시 키를 쓰지 않는다. 같은 규칙으로 `PlayerPrefsAttendanceRepository` 생성자도 빈 이메일을 예외로 막는다.
 
 **Alternatives**
 
+- 저장소 생성자에 이메일을 주입하고 매니저가 `Awake`에서 만들기: 매니저가 이메일을 얻으려면 `AccountManager`를 불러야 해서 매니저끼리 부르지 않는다는 규칙에 어긋나므로 고르지 않았다.
+- `AccountManager`를 읽는 `IAccountProvider`를 4.Domain에 두기: 인터페이스가 하나 더 생기고, 이메일을 읽는 곳이 `Awake` 안으로 숨어 순서를 따라가기 어려워 고르지 않았다.
+- 로그인하지 않았을 때 임시 키를 쓰기: 로그인 없이 쌓은 기록이 계정 데이터와 섞일 수 있어 고르지 않았다.
 - 계정별 데이터를 JSON 하나로 묶어 `<이메일>` 키 하나에 저장: 재화와 업그레이드 저장소가 종류별 키를 쓰고 있어 모양이 달라지므로 고르지 않았다.
 - 출석만 계정별, 재화는 그대로: spec-fixed.md에서 재화도 계정별로 바꾸기로 해서 고르지 않았다.
 
@@ -220,6 +225,8 @@
 - 좋은 점: 같은 기기에서 다른 계정으로 로그인해도 출석과 재화가 섞이지 않는다.
 - 단점: 업그레이드 레벨은 여전히 계정 구분 없이 저장되어 계정마다 저장 방식이 다르다. 업그레이드를 바꾸는 일은 범위 밖이다(4장).
 - 단점: 재화 저장소를 고치면 기존에 쌓은 골드·젬이 보이지 않고 0에서 다시 시작한다.
+- 단점: 이메일을 넘기는 일이 `UI_AttendanceButton.Start`에 달려 있어, 버튼이 없는 화면에서 매니저를 읽으면 기록이 불러와지지 않은 처음 상태를 본다.
+- 단점: 에디터에서 GameScene을 바로 재생하면 출석 버튼이 예외를 내고 기록을 불러오지 못한다. LoginScene에서 시작해야 한다.
 
 ### ADR-6. 파일, 폴더, 이름 구성
 
@@ -236,7 +243,8 @@ B안을 고른다. `outgame.md`의 폴더 규칙과 업그레이드의 이름 �
 Assets/01_Script/
 ├─ Outgame/Attendance/
 │  ├─ 2.UseCase/
-│  │  └─ ClaimAttendanceRewardUseCase.cs
+│  │  ├─ ClaimAttendanceRewardUseCase.cs
+│  │  └─ LoadAttendanceUseCase.cs
 │  ├─ 3.Manager/
 │  │  └─ AttendanceManager.cs
 │  ├─ 4.Domain/
