@@ -30,3 +30,7 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 
 - [x] Given 계정 A로 골드를 모으고 출석 보상으로 젬을 받은 뒤, When 계정 B로 로그인하면, Then B의 HUD 골드·젬은 A의 값과 다르고 젬은 0이다(골드는 오리 자동 공격으로 쌓인 값만 보인다).
 - [x] Given 계정 B로 재화를 모은 뒤, When 다시 계정 A로 로그인하면, Then A의 골드와 젬이 그대로 보인다.
+
+## 자율 루프 STOP
+
+- 2026-12-08 [검증] `issues.md` 이슈 6의 Play 기준("B의 HUD 골드와 젬은 0")이 이 문서("오리 자동 공격으로 쌓인 골드는 보일 수 있다")와 어긋났다. 코드는 두 조건 모두 충족(EditMode 3/3 met, Play 2개 codeReady). 해결: 사람의 요청으로 `issues.md`를 실제 동작("B의 HUD 젬은 0이고 골드는 A의 값과 다르다")에 맞췄다.
