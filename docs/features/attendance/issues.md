@@ -207,7 +207,7 @@ Play로 확인 (기기에서 날짜를 바꿔 확인한다. 날짜 변경 도구
 
 작업 범위
 
-- `Outgame/Currency/5.Repository/PlayerPrefsCurrencyRepository.cs`: 키를 `Currency_<이메일>_<종류>`로 바꾼다. 이메일은 이슈 3에서 정한 경로(유스케이스가 넘긴다)로 받는다. 재화 저장소가 이메일을 받는 방식(생성자 주입 등)은 이 이슈에서 `CurrencyManager`의 현재 코드에 맞춰 정한다.
+- `Outgame/Currency/5.Repository/PlayerPrefsCurrencyRepository.cs`: 키가 `<이메일>_Currency_<종류>`로 이미 구현되어 있다(`CurrencyManager.Awake`가 `AccountManager.Instance.Email`을 읽어 저장소 생성자에 넘긴다). 이 이슈에서는 코드를 바꾸지 않고 테스트와 Play 확인으로 계정별 저장을 확인한다.
 - 테스트: `Tests/Editor/Currency/PlayerPrefsCurrencyRepositoryTests.cs`. 테스트용 이메일 키만 쓰고, 끝나면 지운다.
 
 관련 결정: ADR-5

@@ -203,7 +203,7 @@
 **Decision**
 
 - `5.Repository`에 `IAttendanceRepository`(`Save(Attendance)`, `Load()`)와 `PlayerPrefsAttendanceRepository`를 둔다.
-- 키에 이메일을 넣는다: 출석은 `Attendance_<이메일>_ClaimedCount`와 `Attendance_<이메일>_LastClaimDate`, 재화는 `Currency_<이메일>_<종류>`.
+- 키에 이메일을 넣는다: 출석은 `Attendance_<이메일>_ClaimedCount`와 `Attendance_<이메일>_LastClaimDate`, 재화는 `<이메일>_Currency_<종류>`(이미 구현된 `PlayerPrefsCurrencyRepository`의 키 형식을 따른다).
 - 날짜는 `yyyy-MM-dd` 문자열로 저장한다. 불러온 값이 깨졌으면(범위 밖, 날짜 파싱 실패, 칸 수와 날짜가 서로 맞지 않음) 처음 상태(0칸, 날짜 없음)로 바로잡는다.
 - 잦은 저장이 아니므로 출석 저장도 `PlayerPrefs.Save`를 하지 않는 기존 방식을 따른다.
 - 이메일은 유스케이스가 넘긴다. `2.UseCase`의 `LoadAttendanceUseCase`가 `AccountManager.Instance.Email`을 읽어 `AttendanceManager.Instance.Load(string email)`에 넘기고, 매니저는 받은 이메일로 `PlayerPrefsAttendanceRepository`를 만들어 기록을 불러온다. 매니저는 `AccountManager`를 부르지 않고, 저장소는 이메일을 생성자로만 받는다.
