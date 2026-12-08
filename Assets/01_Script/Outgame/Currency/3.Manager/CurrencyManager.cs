@@ -1,10 +1,14 @@
 using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 골드·젬 잔액을 들고 늘리거나 쓰고, 바뀌면 이벤트로 알리는 매니저
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
-    private readonly ICurrencyRepository _repository = new PlayerPrefsCurrencyRepository();
+    private ICurrencyRepository _repository;
 
     protected override void Awake()
     {
@@ -15,6 +19,28 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         {
             return;
         }
+
+        // 로그인한 이메일이 없으면 0으로 채워 두고 로그인 씬으로 돌아간다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 재화를 불러오지 않고 LoginScene을 엽니다.");
+            for (int i = 0; i < _balances.Length; i++)
+            {
+                _balances[i] = new Currency((CurrencyType)i, 0);
+            }
+
+            // 다른 매니저가 이미 열기 시작했으면 다시 열지 않는다
+            if (!SceneManager.GetSceneByName(LoginSceneName).IsValid())
+            {
+                SceneManager.LoadScene(LoginSceneName);
+            }
+
+            return;
+        }
+
+        // 로그인한 계정의 저장소를 만든다
+        _repository = new PlayerPrefsCurrencyRepository(email);
 
         // UI가 Start에서 처음 값을 그리기 전에 저장된 잔액을 불러온다
         for (int i = 0; i < _balances.Length; i++)

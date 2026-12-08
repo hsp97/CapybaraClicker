@@ -2,14 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 업그레이드 다섯 종류의 레벨을 들고 올리고 저장하고, 바뀌면 이벤트로 알리는 매니저
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
-    private readonly IUpgradeRepository _repository = new PlayerPrefsUpgradeRepository();
+    private IUpgradeRepository _repository;
 
     // 레벨이 오를 때마다 오른 종류를 담아 한 번 호출되는 이벤트
     public event Action<UpgradeType> OnUpgradeChanged;
@@ -30,6 +33,17 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             throw new InvalidOperationException("UpgradeManager에 UpgradeSpecTableSO가 연결되지 않았습니다.");
         }
 
+        // 로그인한 이메일이 있으면 그 계정의 저장소를 만들고, 없으면 경고를 남긴다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 업그레이드를 불러오지 않고 LoginScene을 엽니다.");
+        }
+        else
+        {
+            _repository = new PlayerPrefsUpgradeRepository(email);
+        }
+
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
             // 같은 종류가 두 번 나오면 겹친 것으로 알린다
@@ -38,7 +52,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
                 throw new InvalidOperationException($"업그레이드 테이블에 {spec.Type}이(가) 겹쳐 있습니다.");
             }
 
-            _upgrades.Add(spec.Type, _repository.Load(spec));
+            // 저장소가 없으면 레벨 0으로 채워 둔다
+            _upgrades.Add(spec.Type, _repository != null ? _repository.Load(spec) : new Upgrade(spec));
         }
 
         // 다섯 종류가 모두 있는지 확인하고 빠진 것을 알린다
@@ -48,6 +63,12 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         if (missing.Count > 0)
         {
             throw new InvalidOperationException($"업그레이드 테이블에 {string.Join(", ", missing)}이(가) 빠져 있습니다.");
+        }
+
+        // 로그인하지 않았으면 로그인 씬으로 돌아간다 (다른 매니저가 이미 열기 시작했으면 다시 열지 않는다)
+        if (_repository == null && !SceneManager.GetSceneByName(LoginSceneName).IsValid())
+        {
+            SceneManager.LoadScene(LoginSceneName);
         }
     }
 
