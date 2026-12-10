@@ -4,7 +4,8 @@ using UnityEngine;
 // 출석 상태와 보상 표를 들고, 받기와 일차별 보상을 내보내는 매니저
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
-    [SerializeField] private AttendanceRewardTableSO _rewardTable;
+    private AttendanceRewardTable _rewardTable;
+    private IAttendanceRewardSource _rewardSource;
 
     private IDateProvider _dateProvider;
     private IAttendanceRepository _repository;
@@ -17,8 +18,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 출석 상태를 읽기 전용으로 내보낸다
     public IReadOnlyAttendance Attendance => _attendance;
 
-    // 오늘 받을 수 있는지 돌려준다
-    public bool CanClaimToday => _attendance.CanClaim(_dateProvider.Today);
+    // 보상 표를 받았는지 돌려준다
+    public bool IsRewardTableLoaded => _rewardTable != null;
+
+    // 오늘 받을 수 있는지 돌려준다 (보상 표를 받기 전에는 받을 수 없다)
+    public bool CanClaimToday => IsRewardTableLoaded && _attendance.CanClaim(_dateProvider.Today);
 
     // 오늘 받을 일차를 돌려준다
     public int TodayDay => _attendance.GetTodayDay(_dateProvider.Today);
@@ -38,14 +42,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _attendance = new Attendance();
         _lastCheckedDate = _dateProvider.Today;
 
-        // 표가 연결되지 않았으면 무엇이 빠졌는지 알린다
-        if (_rewardTable == null)
-        {
-            throw new InvalidOperationException("AttendanceManager에 AttendanceRewardTableSO가 연결되지 않았습니다.");
-        }
-
-        // 표의 줄 수, 종류, 수량을 확인한다
-        _rewardTable.Validate();
+        // 보상 표를 서버에서 받아온다
+        _rewardSource = new ServerAttendanceRewardSource();
+        _ = LoadRewardTable();
     }
 
     // 이메일 계정의 출석 기록을 저장소에서 불러온다 (Load 전에는 처음 상태이고 저장하지 않는다)
@@ -57,6 +56,22 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 시계가 마지막 수령 날짜보다 이전이면 경고를 남긴다
         WarnIfClockRolledBack(_dateProvider.Today);
+    }
+
+    // 보상 표를 받아 들고 있고, 변경을 한 번 알린다
+    private async Awaitable LoadRewardTable()
+    {
+        try
+        {
+            // 표를 받고 UI가 다시 그리게 알린다
+            _rewardTable = await _rewardSource.Load();
+            OnAttendanceChanged?.Invoke();
+        }
+        catch (Exception e)
+        {
+            // 받지 못하면 사유를 남긴다
+            Debug.LogWarning($"출석 보상 표를 받지 못했습니다. {e.Message}");
+        }
     }
 
     // 앱으로 돌아왔을 때 날짜가 바뀌었으면 변경 이벤트를 한 번 낸다
@@ -94,6 +109,12 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // day일차의 보상을 돌려준다 (표의 GetReward에 맡긴다)
     public Currency GetReward(int day)
     {
+        // 보상 표를 받기 전에는 예외로 막는다
+        if (_rewardTable == null)
+        {
+            throw new InvalidOperationException("출석 보상 표를 아직 받지 못했습니다.");
+        }
+
         // 범위 검사와 변환은 표에 맡긴다
         return _rewardTable.GetReward(day);
     }
@@ -108,8 +129,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 받기를 시도하고, 성공하면 OnAttendanceChanged를 내고 true를 돌려준다
     public bool TryClaim()
     {
-        // 엔티티가 거절하면 알리지 않고 false를 돌려준다
-        if (!_attendance.TryClaim(_dateProvider.Today))
+        // 보상 표를 받기 전이거나 엔티티가 거절하면 알리지 않고 false를 돌려준다
+        if (_rewardTable == null || !_attendance.TryClaim(_dateProvider.Today))
         {
             return false;
         }

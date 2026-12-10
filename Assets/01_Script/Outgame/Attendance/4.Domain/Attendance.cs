@@ -19,9 +19,9 @@ public class Attendance : IReadOnlyAttendance
     public Attendance(int claimedCount, DateTime? lastClaimDate)
     {
         // 받은 칸 수가 0~7 안인지 확인한다
-        if (claimedCount < 0 || claimedCount > AttendanceRewardTableSO.DayCount)
+        if (claimedCount < 0 || claimedCount > AttendanceRewardTable.DayCount)
         {
-            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, $"받은 칸 수는 0~{AttendanceRewardTableSO.DayCount} 사이여야 합니다.");
+            throw new ArgumentOutOfRangeException(nameof(claimedCount), claimedCount, $"받은 칸 수는 0~{AttendanceRewardTable.DayCount} 사이여야 합니다.");
         }
 
         // 칸과 날짜가 짝이 맞는지 확인한다
@@ -57,7 +57,7 @@ public class Attendance : IReadOnlyAttendance
     public int GetTodayDay(DateTime today)
     {
         // 7칸을 다 받고 다음 날이 되면 새 바퀴의 1일차다
-        if (CanClaim(today) && ClaimedCount == AttendanceRewardTableSO.DayCount)
+        if (CanClaim(today) && ClaimedCount == AttendanceRewardTable.DayCount)
         {
             return 1;
         }
@@ -76,13 +76,13 @@ public class Attendance : IReadOnlyAttendance
     public AttendanceSlotState GetSlotState(int day, DateTime today)
     {
         // 일차가 1~7 안인지 확인한다
-        if (day < 1 || day > AttendanceRewardTableSO.DayCount)
+        if (day < 1 || day > AttendanceRewardTable.DayCount)
         {
-            throw new ArgumentOutOfRangeException(nameof(day), day, $"일차는 1~{AttendanceRewardTableSO.DayCount} 사이여야 합니다.");
+            throw new ArgumentOutOfRangeException(nameof(day), day, $"일차는 1~{AttendanceRewardTable.DayCount} 사이여야 합니다.");
         }
 
         // 새 바퀴가 시작되면 받은 칸이 모두 비워진 것으로 본다
-        bool isNewLap = ClaimedCount == AttendanceRewardTableSO.DayCount && CanClaim(today);
+        bool isNewLap = ClaimedCount == AttendanceRewardTable.DayCount && CanClaim(today);
 
         // 이미 받은 칸이면 Claimed다
         if (!isNewLap && day <= ClaimedCount)
@@ -109,7 +109,7 @@ public class Attendance : IReadOnlyAttendance
         }
 
         // 7칸을 다 받았으면 1칸으로 돌아가고, 아니면 칸 수를 올린다
-        ClaimedCount = ClaimedCount == AttendanceRewardTableSO.DayCount ? 1 : ClaimedCount + 1;
+        ClaimedCount = ClaimedCount == AttendanceRewardTable.DayCount ? 1 : ClaimedCount + 1;
 
         // 마지막 수령 날짜를 오늘의 날짜로 적는다
         LastClaimDate = today.Date;

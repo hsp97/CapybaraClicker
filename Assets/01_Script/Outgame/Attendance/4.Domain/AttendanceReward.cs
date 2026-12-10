@@ -5,12 +5,15 @@ using UnityEngine;
 [Serializable]
 public class AttendanceReward
 {
-    [SerializeField] private CurrencyType _type;
-    [SerializeField] private double _amount;
+    public AttendanceReward(CurrencyType type, double amount)
+    {
+        Type = type;
+        Amount = amount;
+    }
 
     // 보상 재화 종류
-    public CurrencyType Type => _type;
+    public CurrencyType Type { get; }
 
     // 보상 수량
-    public double Amount => _amount;
+    public double Amount { get; }
 }
