@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Stop 훅: 커밋하지 않은 4.Domain 변경이 있으면 컴파일하고 EditMode 테스트를 돌린다.
+# Stop 훅: 커밋하지 않은 4.Domain, 5.Repository 변경이 있으면 컴파일하고 EditMode 테스트를 돌린다.
 # 컴파일 오류나 실패한 테스트가 있으면 종료 코드 2로 끝내 Claude가 멈추지 않고 결과를 알리게 한다.
 
 FOOTER="테스트를 고치지 말고 어떤 테스트가 왜 실패했는지 알린다."
+COMPILE_FOOTER="컴파일 오류는 테스트 실패가 아니다. 테스트는 실행되지 않았다. 어느 파일 몇 번째 줄이 왜 오류인지 알리고, 테스트를 고치지 않는다."
 
 # 훅 입력(JSON)을 읽는다.
 input=$(cat)
@@ -15,9 +16,9 @@ fi
 # 프로젝트 루트로 옮긴다.
 cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
 
-# 커밋하지 않은 변경(스테이징·수정·새 파일) 중 Assets/01_Script 아래 4.Domain 파일이 없으면 끝낸다.
+# 커밋하지 않은 변경(스테이징·수정·새 파일) 중 Assets/01_Script 아래 4.Domain, 5.Repository 파일이 없으면 끝낸다.
 if ! git status --porcelain --untracked-files=all -- Assets/01_Script \
-    | grep -q '/4\.Domain/'; then
+    | grep -Eq '/(4\.Domain|5\.Repository)/'; then
     exit 0
 fi
 
@@ -39,19 +40,29 @@ run_unity() {
 }
 
 # 스크립트를 다시 컴파일하고 오류 줄을 모은다.
-compile_out=$(run_unity recompile)
+compile_out=$(run_unity recompile --timeout 300)
 compile_code=$?
 compile_errors=$(printf '%s\n' "$compile_out" | awk -F'\t' 'NR > 1 && tolower($1) == "error"')
 
 if [ -n "$compile_errors" ] || [ $compile_code -ne 0 ]; then
+    # Console에 남은 컴파일 오류(파일, 줄, 이유)를 모은다. 이미 고친 오래된 오류가 섞일 수 있다.
+    console_errors=$(unity command console get --level error 2>&1 \
+        | grep -o 'Assets[^"]*error CS[0-9]*:[^"]*' \
+        | tr -s '\134' '/' \
+        | awk '!seen[$0]++' \
+        | tail -10)
     {
-        echo "4.Domain 변경 후 컴파일에 실패했습니다."
+        echo "4.Domain, 5.Repository 변경 후 컴파일에 실패했습니다."
         if [ -n "$compile_errors" ]; then
             printf '%s\n' "$compile_errors"
         else
             printf '%s\n' "$compile_out"
         fi
-        echo "$FOOTER"
+        if [ -n "$console_errors" ]; then
+            echo "Console의 컴파일 오류(오래된 기록이 섞일 수 있음):"
+            printf '%s\n' "$console_errors"
+        fi
+        echo "$COMPILE_FOOTER"
     } >&2
     exit 2
 fi
