@@ -68,6 +68,7 @@ argument-hint: <이슈 번호>
 | 읽기 전용 인터페이스 | `Outgame/Upgrade/4.Domain/IReadOnlyUpgrade.cs` | 엔티티의 읽기 멤버만 담는다. 매니저는 이 타입으로만 내보낸다. |
 | 기획 값 한 줄 | `Outgame/Upgrade/4.Domain/UpgradeSpec.cs` | `[Serializable]`, `[SerializeField] private _camelCase` 필드와 같은 이름의 읽기 전용 프로퍼티 |
 | 기획 값 테이블 | `Outgame/Upgrade/4.Domain/UpgradeSpecTableSO.cs` | `[CreateAssetMenu(fileName, menuName = "CapybaraClicker/...")]`, `List<T>` 필드, `IReadOnlyList<T>` 프로퍼티 |
+| 서버 표 | `.claude/rules/outgame.md`의 「서버 표 받아오기」, `Outgame/Attendance/` | 도메인 표는 일반 클래스에 생성자 검사, DTO는 `5.Repository`의 문자열 필드, `I...Source`는 `Awaitable<표> Load()`, 변환은 `public static` 메서드 |
 | 매니저 | `Outgame/Upgrade/3.Manager/UpgradeManager.cs` | `SingletonBehaviour<T>`, `protected override void Awake()`에서 `base.Awake()`와 `Instance != this` 검사, 저장소 인터페이스 필드, 바꾸면 저장 뒤 이벤트 |
 | 유스케이스 | `Outgame/Upgrade/2.UseCase/PurchaseUpgradeUseCase.cs` | 일반 클래스, `CanExecute(...)`와 `Execute(...)`, `Execute`에서 `CanExecute`를 다시 확인 |
 | 저장소 | `Outgame/Upgrade/5.Repository/IUpgradeRepository.cs`, `PlayerPrefsUpgradeRepository.cs` | 인터페이스는 `Save`/`Load`만, 불러온 값이 깨졌으면 기본값으로 바로잡기 |
@@ -138,6 +139,7 @@ argument-hint: <이슈 번호>
 | 예외 | 실패하는 경우 표의 행마다 하나 이상. `false`나 기본값을 돌려주는 실패와 예외를 던지는 실패를 모두 포함 |
 
 - 실패하는 경우 표의 모든 행에 시나리오가 있어야 한다.
+- 서버 표의 변환 메서드는 시나리오로 만든다: `count`와 `items` 개수가 다름, 글자를 값으로 바꾸지 못함(종류, 수량), 규칙 위반(줄 수, 수량 0 이하). `UnityWebRequest`로 서버에 연결하는 동작은 시나리오로 만들지 않고 「Play로 확인」에 옮긴다.
 - MonoBehaviour, 싱글톤, 씬, PlayerPrefs에 기대야만 확인되는 동작은 시나리오로 만들지 않는다. 다만 이슈가 저장소 EditMode 테스트를 정했으면(테스트용 키만 쓰고 끝나면 지운다) 저장소 시나리오는 만든다.
 
 ## 5. 시나리오 적기

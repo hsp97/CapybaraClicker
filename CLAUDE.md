@@ -59,7 +59,7 @@ Microsoft .NET 코딩 컨벤션을 따른다.
 
 Unity에서 더 지키는 것:
 
-- 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
+- 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다. 단 서버 JSON을 `JsonUtility`로 읽는 DTO와 `TableResponse<T>`는 JSON 키와 이름이 같아야 하므로 public 필드를 쓴다.
 - Awake, Update 같은 Unity 메서드에도 private을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - 함수를 나눌 때 재사용하지 않는 코드는 과하게 추상화하지 않는다. 호출 깊이는 1~2단계까지만 나눈다.
@@ -101,4 +101,4 @@ dotnet husky install
 ## 규칙 파일
 
 - `Assets/01_Script/Ingame` 아래의 C# 파일을 다룰 때는 `.claude/rules/ingame.md`를 따른다.
-- `Assets/01_Script/Outgame`과 `Assets/01_Script/UI` 아래의 C# 파일을 다룰 때는 `.claude/rules/outgame.md`를 따른다.
+- `Assets/01_Script/Outgame`과 `Assets/01_Script/UI` 아래의 C# 파일을 다룰 때는 `.claude/rules/outgame.md`를 따른다. 서버에서 표(CSV)를 받는 `Assets/01_Script/Network` 아래 파일과 표 DTO, `I...Source`도 이 파일의 「서버 표 받아오기」를 따른다.

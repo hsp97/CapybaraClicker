@@ -88,6 +88,11 @@ argument-hint: <이슈 번호>
   - ScriptableObject: `ScriptableObject.CreateInstance<T>()` 뒤 `JsonUtility.FromJsonOverwrite(json, so)`. 만든 인스턴스는 `[TearDown]`에서 `Object.DestroyImmediate`로 지운다.
   - 숫자는 `CultureInfo.InvariantCulture`로 글자로 바꾼다. NaN과 무한대는 JSON 숫자로 쓸 수 없으므로, 필요하면 Unity `JsonUtility`가 읽는 형식인지 먼저 확인하고, 읽지 못하면 멈추고 알린다.
   - enum은 정수로 쓴다(`(int)CurrencyType.Gem`). 정의되지 않은 값(예: 99)도 정수로 넣는다.
+- 서버에서 받는 표(`.claude/rules/outgame.md`의 「서버 표 받아오기」)는 JSON을 흉내 내지 않는다.
+  - 도메인 표와 줄은 생성자로 직접 만든다(`new AttendanceRewardTable(rewards)`). 잘못된 값은 만드는 순간 예외가 나므로 예외 시나리오는 `Assert.That(() => 만들기, Throws.TypeOf<T>())`로 쓴다. 값이 틀어진 표를 먼저 만들어 두고 나중에 검사하지 않는다.
+  - NaN, 무한대, `double.Epsilon`, `double.MaxValue`는 `double` 값으로 바로 넣는다.
+  - 글자를 값으로 바꾸는 `public static` 변환 메서드는 JSON 글자나 DTO 객체를 직접 넣어 확인한다. stub도 `throw new NotImplementedException()` 한 줄로 만든다.
+  - `TableRequest`와 `UnityWebRequest`를 부르는 코드는 테스트도 stub도 만들지 않는다. 매니저가 인터페이스(`I...Source`)를 쓰는 동작이 필요하면 테스트 파일 안에 가짜 구현을 둔다.
 - 기획 값이 여러 테스트에 쓰이면 `private const`나 `private static` 도우미 메서드로 모은다. 도우미 메서드 안에도 단계 주석을 단다. 호출 깊이는 1~2단계까지만 한다.
 - 날짜는 고정된 기준일 하나(`private static readonly DateTime D = new DateTime(...)`)를 두고 `D.AddDays(1)`처럼 쓴다. `DateTime.Today`를 쓰지 않는다.
 - 저장소 테스트처럼 PlayerPrefs를 쓰면 테스트용 키만 쓰고 `[TearDown]`에서 그 키를 지운다.
