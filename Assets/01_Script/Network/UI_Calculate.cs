@@ -1,6 +1,5 @@
-using System;
-using System.Collections;
 using System.Globalization;
+using System.Threading.Tasks;
 using _01_Script.Network;
 using TMPro;
 using UnityEngine;
@@ -8,16 +7,16 @@ using UnityEngine.Networking;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-public enum buttonType
-{
-    add,
-    sub,
-    mul,
-    div
-}
-
 public class UI_Calculate : MonoBehaviour
 {
+    private enum buttonType
+    {
+        add,
+        sub,
+        mul,
+        div
+    }
+
     private string _url;
     [SerializeField] private string _operation = "calculcate";
     [SerializeField] private Button _plusButton;
@@ -37,27 +36,28 @@ public class UI_Calculate : MonoBehaviour
         _divideButton.onClick.AddListener(() => CalculateButtonClick(buttonType.div));
     }
 
-    private IEnumerator GetCalcuate(int number1, int number2, buttonType type)
+    private async Task<string> GetCalculate(int number1, int number2, buttonType type)
     {
         // HTTP 웹서버는
         // 요청(Request) 를 보내면
         // 응답(Response) 를 주는 약속을 가지고 있다.
-
-
         _url = $"http://{Config.Ip}:{Config.Port}/{_operation}/{type}?number1={number1}&number2={number2}";
 
+
         UnityWebRequest request = UnityWebRequest.Get(_url);
-        yield return request.SendWebRequest();
+
+        await request.SendWebRequest();
 
         if (request.result != UnityWebRequest.Result.Success)
         {
-            Debug.Log($"텍스트를 받지 못했습니다. {request.result}, {request.error}");
-            yield break;
+            Debug.LogError($"텍스트를 받지 못했습니다: {request.result}, {request.error}");
+            return null;
         }
-        _resultText.text = request.downloadHandler.text;
+
+        return request.downloadHandler.text;
     }
 
-    private void CalculateButtonClick(buttonType type)
+    private async void CalculateButtonClick(buttonType type)
     {
         if (!int.TryParse(_number1Text.text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value1)
             || !int.TryParse(_number2Text.text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value2))
@@ -72,7 +72,11 @@ public class UI_Calculate : MonoBehaviour
             return;
         }
 
-        StartCoroutine(GetCalcuate(value1, value2, type));
+        // 1. 결과값을 네트워크로 받아오고
+        string result = await GetCalculate(value1, value2, type);
+
+        // 2. 그 결과값을 UI에 적용하고 싶다.
+        _resultText.text = result;
     }
 }
 
