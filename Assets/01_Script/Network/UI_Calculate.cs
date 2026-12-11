@@ -36,7 +36,7 @@ public class UI_Calculate : MonoBehaviour
         _divideButton.onClick.AddListener(() => CalculateButtonClick(buttonType.div));
     }
 
-    private async Task<string> GetCalculate(int number1, int number2, buttonType type)
+    private async Task<string> GetCalculateAsync(int number1, int number2, buttonType type)
     {
         // HTTP 웹서버는
         // 요청(Request) 를 보내면
@@ -46,7 +46,7 @@ public class UI_Calculate : MonoBehaviour
 
         UnityWebRequest request = UnityWebRequest.Get(_url);
 
-        await request.SendWebRequest();
+        await request.SendWebRequest(); // 최종 반환 형태는 실행 중 인 작업
 
         if (request.result != UnityWebRequest.Result.Success)
         {
@@ -73,7 +73,7 @@ public class UI_Calculate : MonoBehaviour
         }
 
         // 1. 결과값을 네트워크로 받아오고
-        string result = await GetCalculate(value1, value2, type);
+        string result = await GetCalculateAsync(value1, value2, type);
 
         // 2. 그 결과값을 UI에 적용하고 싶다.
         _resultText.text = result;
