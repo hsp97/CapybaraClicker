@@ -6,7 +6,8 @@ using UnityEngine.Serialization;
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     // 서버에서 표를 받지 못할 때 대신 쓰는 기본 표 에셋
-    [SerializeField, FormerlySerializedAs("_rewardTable")] private AttendanceRewardTableSO _fallbackTable;
+    [SerializeField, FormerlySerializedAs("_rewardTable")]
+    private AttendanceRewardTableSO _fallbackTable;
 
     private AttendanceRewardTable _rewardTable;
     private IAttendanceRewardSource _rewardSource;

@@ -77,7 +77,7 @@ Outgame/<도메인>/
 └─ 5.Repository/
    ├─ I<도메인>Source.cs         표를 받아오는 약속
    ├─ Server<도메인>Source.cs    TableRequest로 받아 DTO를 도메인 표로 바꾸는 구현
-   └─ <도메인>Dto.cs             서버가 주는 한 줄
+   └─ <도메인>DTO.cs             서버가 주는 한 줄
 ```
 
 | 구성 요소 | 자리 | 지키는 것 |
@@ -85,9 +85,9 @@ Outgame/<도메인>/
 | 서버 주소 | `Network/Config.cs` | `const` 값(`Ip`, `Port`)만 둔 구조체. 표 주소는 `http://{Config.Ip}:{Config.Port}/tables/{표 이름}`이고, 표 이름은 서버 `tables/{이름}.csv`의 파일 이름과 같다. |
 | 요청 | `Network/TableRequest.cs` | 정적 클래스 `static async Awaitable<string> Get(string name)`. 받은 글자를 그대로 돌려주고, 실패하면 사유를 담은 예외를 던진다. DTO와 도메인을 모르고 콜백을 쓰지 않는다. |
 | 응답 껍데기 | `Network/TableResponse.cs` | `TableResponse<T>`의 `count`와 `items`. 모든 표가 같은 모양이고, 개수가 맞지 않으면 응답이 잘린 것으로 본다. |
-| DTO | `5.Repository/<도메인>Dto.cs` | `[Serializable]` 클래스. CSV라 필드가 모두 `string`이고, `JsonUtility`가 JSON 키로 읽으므로 필드 이름이 CSV 열 이름과 같은 public 필드다(`_camelCase` 규칙의 예외). DTO는 이 계층 밖으로 내보내지 않는다. |
+| DTO | `5.Repository/<도메인>DTO.cs` | `[Serializable]` 클래스. CSV라 필드가 모두 `string`이고, `JsonUtility`가 JSON 키로 읽으므로 필드 이름이 CSV 열 이름과 같은 public 필드다(`_camelCase` 규칙의 예외). DTO는 이 계층 밖으로 내보내지 않는다. |
 | 인터페이스 | `5.Repository/I<도메인>Source.cs` | `Awaitable<도메인 표> Load()` 하나. DTO가 아니라 도메인 표를 돌려주고, 실패하면 예외를 던진다. 매니저는 인터페이스 타입 필드로만 들고 있는다. |
-| 구현 | `5.Repository/Server<도메인>Source.cs` | `TableRequest.Get`으로 받고 `TableResponse<Dto>`로 읽어 개수를 확인한 뒤 도메인 표를 만든다. 글자를 값으로 바꾸는 부분(수량은 `CultureInfo.InvariantCulture`, 종류는 `Enum.Parse`)은 네트워크 없이 테스트할 수 있게 `public static` 메서드로 따로 둔다. |
+| 구현 | `5.Repository/Server<도메인>Source.cs` | `TableRequest.Get`으로 받고 `TableResponse<DTO>`로 읽어 개수를 확인한 뒤 도메인 표를 만든다. 글자를 값으로 바꾸는 부분(수량은 `CultureInfo.InvariantCulture`, 종류는 `Enum.Parse`)은 네트워크 없이 테스트할 수 있게 `public static` 메서드로 따로 둔다. |
 | 도메인 표 | `4.Domain` | ScriptableObject가 아닌 일반 클래스. 생성자로 줄 목록을 받아 줄 수, 종류, 수량을 검사하고(어긋나면 `InvalidOperationException`), 만든 뒤 바뀌지 않는다. |
 | 매니저 | `3.Manager` | `Awake`에서 인터페이스 구현을 만들고 `_ = Load...()`로 받아온다. 받으면 표를 들고 `OnXxxChanged`로 알리고, 실패하면 `Debug.LogWarning`으로 사유를 남긴 뒤 기본 표 ScriptableObject(`<도메인>RewardTableSO`, `5.Repository`)가 연결되어 있으면 그것을 도메인 표로 바꿔 대신 쓴다. 표를 받기 전에는 값을 내보내지 않고(예: `GetReward`는 예외, `TryClaim`은 `false`), `IsXxxLoaded` 같은 프로퍼티로 UI가 확인하게 한다. |
 

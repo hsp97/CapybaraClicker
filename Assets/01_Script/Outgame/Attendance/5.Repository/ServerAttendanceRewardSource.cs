@@ -5,7 +5,7 @@ using UnityEngine;
 // 게임 서버에서 출석 보상 표를 받아 도메인 표로 바꿔 주는 구현
 public class ServerAttendanceRewardSource : IAttendanceRewardSource
 {
-    private const string TableName = "attendance_reward";
+    private const string TableName = "AttendanceRewardTable";
 
     public async Awaitable<AttendanceRewardTable> Load()
     {
@@ -13,7 +13,7 @@ public class ServerAttendanceRewardSource : IAttendanceRewardSource
         string json = await TableRequest.Get(TableName);
 
         // 개수가 맞지 않으면 잘린 것으로 본다
-        TableResponse<AttendanceRewardDto> response = JsonUtility.FromJson<TableResponse<AttendanceRewardDto>>(json);
+        TableResponse<AttendanceRewardDTO> response = JsonUtility.FromJson<TableResponse<AttendanceRewardDTO>>(json);
         if (response.items == null || response.items.Length != response.count)
         {
             throw new InvalidOperationException("출석 보상 응답이 일부만 도착했습니다.");
@@ -23,7 +23,7 @@ public class ServerAttendanceRewardSource : IAttendanceRewardSource
         AttendanceReward[] rewards = new AttendanceReward[response.items.Length];
         for (int i = 0; i < rewards.Length; i++)
         {
-            AttendanceRewardDto dto = response.items[i];
+            AttendanceRewardDTO dto = response.items[i];
             rewards[i] = new AttendanceReward(
                 Enum.Parse<CurrencyType>(dto.type),
                 double.Parse(dto.amount, CultureInfo.InvariantCulture));
