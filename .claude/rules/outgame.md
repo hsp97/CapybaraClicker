@@ -89,7 +89,7 @@ Outgame/<도메인>/
 | 인터페이스 | `5.Repository/I<도메인>Source.cs` | `Awaitable<도메인 표> Load()` 하나. DTO가 아니라 도메인 표를 돌려주고, 실패하면 예외를 던진다. 매니저는 인터페이스 타입 필드로만 들고 있는다. |
 | 구현 | `5.Repository/Server<도메인>Source.cs` | `TableRequest.Get`으로 받고 `TableResponse<Dto>`로 읽어 개수를 확인한 뒤 도메인 표를 만든다. 글자를 값으로 바꾸는 부분(수량은 `CultureInfo.InvariantCulture`, 종류는 `Enum.Parse`)은 네트워크 없이 테스트할 수 있게 `public static` 메서드로 따로 둔다. |
 | 도메인 표 | `4.Domain` | ScriptableObject가 아닌 일반 클래스. 생성자로 줄 목록을 받아 줄 수, 종류, 수량을 검사하고(어긋나면 `InvalidOperationException`), 만든 뒤 바뀌지 않는다. |
-| 매니저 | `3.Manager` | `Awake`에서 인터페이스 구현을 만들고 `_ = Load...()`로 받아온다. 받으면 표를 들고 `OnXxxChanged`로 알리고, 실패하면 `Debug.LogWarning`으로 사유를 남긴다. 표를 받기 전에는 값을 내보내지 않고(예: `GetReward`는 예외, `TryClaim`은 `false`), `IsXxxLoaded` 같은 프로퍼티로 UI가 확인하게 한다. |
+| 매니저 | `3.Manager` | `Awake`에서 인터페이스 구현을 만들고 `_ = Load...()`로 받아온다. 받으면 표를 들고 `OnXxxChanged`로 알리고, 실패하면 `Debug.LogWarning`으로 사유를 남긴 뒤 기본 표 ScriptableObject(`<도메인>RewardTableSO`, `5.Repository`)가 연결되어 있으면 그것을 도메인 표로 바꿔 대신 쓴다. 표를 받기 전에는 값을 내보내지 않고(예: `GetReward`는 예외, `TryClaim`은 `false`), `IsXxxLoaded` 같은 프로퍼티로 UI가 확인하게 한다. |
 
 - 일부만 받은 표는 쓰지 않는다. `count`가 다르거나 글자를 값으로 바꾸지 못하거나 검사에 어긋나면 전체를 버린다.
 - UI는 표를 받기 전에 값을 읽지 않는다. `Start`에서 한 번만 읽지 말고, `OnXxxChanged`로 다시 그릴 때 `IsXxxLoaded`를 확인한다.

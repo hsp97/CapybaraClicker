@@ -1,9 +1,13 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 출석 상태와 보상 표를 들고, 받기와 일차별 보상을 내보내는 매니저
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
+    // 서버에서 표를 받지 못할 때 대신 쓰는 기본 표 에셋
+    [SerializeField, FormerlySerializedAs("_rewardTable")] private AttendanceRewardTableSO _fallbackTable;
+
     private AttendanceRewardTable _rewardTable;
     private IAttendanceRewardSource _rewardSource;
 
@@ -63,14 +67,41 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         try
         {
-            // 표를 받고 UI가 다시 그리게 알린다
+            // 서버에서 표를 받는다
             _rewardTable = await _rewardSource.Load();
-            OnAttendanceChanged?.Invoke();
         }
         catch (Exception e)
         {
-            // 받지 못하면 사유를 남긴다
-            Debug.LogWarning($"출석 보상 표를 받지 못했습니다. {e.Message}");
+            // 받지 못하면 사유를 남기고 기본 표로 대체한다
+            Debug.LogWarning($"출석 보상 표를 서버에서 받지 못해 기본 표를 씁니다. {e.Message}");
+            UseFallbackTable();
+        }
+
+        // 표가 준비되었으면 UI가 다시 그리게 알린다
+        if (_rewardTable != null)
+        {
+            OnAttendanceChanged?.Invoke();
+        }
+    }
+
+    // 기본 표 에셋을 도메인 표로 바꿔 쓴다 (에셋이 없거나 규칙에 맞지 않으면 표 없이 둔다)
+    private void UseFallbackTable()
+    {
+        // 기본 표가 연결되지 않았으면 알리고 끝낸다
+        if (_fallbackTable == null)
+        {
+            Debug.LogError("AttendanceManager에 기본 보상 표(AttendanceRewardTableSO)가 연결되지 않았습니다.");
+            return;
+        }
+
+        try
+        {
+            // 에셋을 표로 바꾼다 (규칙 검사는 표가 한다)
+            _rewardTable = _fallbackTable.ToTable();
+        }
+        catch (InvalidOperationException e)
+        {
+            Debug.LogError($"기본 보상 표가 규칙에 맞지 않습니다. {e.Message}");
         }
     }
 
