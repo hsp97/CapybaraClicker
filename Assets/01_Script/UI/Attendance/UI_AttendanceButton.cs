@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD의 출석 버튼: 누르면 출석 창을 열고, 받을 보상이 있으면 RedDot을 켜고 처음 들어올 때 창을 자동으로 연다
+// HUD의 출석 버튼: 누르면 출석 창을 열고, 받을 보상이 있으면 RedDot을 켜고 로그인해 들어올 때마다 창을 자동으로 연다
 public class UI_AttendanceButton : MonoBehaviour
 {
     [SerializeField] private Button _button;
@@ -21,11 +21,8 @@ public class UI_AttendanceButton : MonoBehaviour
         AttendanceManager.Instance.OnAttendanceChanged += Refresh;
         Refresh();
 
-        // 오늘 받을 보상이 있으면 GameScene에 들어올 때 창을 자동으로 연다
-        if (AttendanceManager.Instance.CanClaimToday)
-        {
-            _popup.Open();
-        }
+        // 로그인해서 GameScene에 들어올 때는 받을 보상이 없어도 창을 항상 자동으로 연다
+        _popup.Open();
     }
 
     // 출석 창을 연다
