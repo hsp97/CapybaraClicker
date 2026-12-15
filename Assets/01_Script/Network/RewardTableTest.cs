@@ -21,13 +21,9 @@ public class RewardTableTest : MonoBehaviour
 {
     private async void Start()
     {
-        using UnityWebRequest request = UnityWebRequest.Get("http://localhost:8080/tables/attendance_reward");
-        await request.SendWebRequest();
+        ServerResponse response = await ServerApi.GetAsync("tables/attendance_reward");
 
-        string jsonText = request.downloadHandler.text;
-        Debug.Log(jsonText);
-
-        AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(jsonText);
+        AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(response.Body);
         foreach (AttendanceReward reward in table.rewards)
         {
             Debug.Log(reward);
