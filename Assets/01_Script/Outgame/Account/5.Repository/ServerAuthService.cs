@@ -1,5 +1,3 @@
-using System.Net.Http;
-using System.Net.Http.Headers;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
@@ -11,40 +9,43 @@ public class EmailData
 
 public class ServerAuthService : IAuthService
 {
-    private readonly HttpClient _http;
+    // 로그인한 이메일 (로그아웃 요청에 쓴다)
+    private string _email;
 
     public async UniTask<AuthResult> Login(Account account)
     {
         AccountRequest requestData = new AccountRequest(account.Email, account.Password);
         string data = JsonUtility.ToJson(requestData);
-        ServerResponse response = await ServerApi.PostAsync("/auth/login", data);
-        Debug.Log(response.Body);
 
-        if (response.StatusCode == 401)
+        int reTry = 0;
+        while (reTry < 3)
         {
-            return new AuthResult(false, AuthFailReason.AccountNotFound);
-        }
+            ServerResponse response = await ServerApi.PostAsync("/auth/login", data);
 
-        if (response.IsSuccess)
-        {
-            EmailData loginData = JsonUtility.FromJson<EmailData>(response.Body);
-
-            // 서버 응답의 result가 true이고 email 값이 유효할 때 헤더에 저장
-            if (loginData != null && !string.IsNullOrEmpty(loginData.email))
+            if (response.StatusCode == 401)
             {
-                _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", loginData.email);
-
-                Debug.Log($"로그인 성공 및 헤더 저장 완료: {loginData.email}");
+                return new AuthResult(false, AuthFailReason.AccountNotFound);
             }
 
-            return new AuthResult(true, default);
-        }
-        else
-        {
-            return new AuthResult(false, default);
-        }
+            if (response.IsSuccess)
+            {
+                EmailData loginData = JsonUtility.FromJson<EmailData>(response.Body);
 
-        _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", response.Body);
+                // 서버 응답의 email 값이 유효하면 로그아웃에 쓰려고 저장
+                if (loginData != null && !string.IsNullOrEmpty(loginData.email))
+                {
+                    _email = loginData.email;
+
+                    Debug.Log($"로그인 성공: {loginData.email}");
+                }
+
+                return new AuthResult(true, default);
+            }
+
+            reTry++;
+            Debug.Log($"재시도{reTry}");
+        }
+        return new AuthResult(false, AuthFailReason.DisabledConnection);
     }
 
     public async UniTask<AuthResult> Register(Account account)
@@ -57,16 +58,20 @@ public class ServerAuthService : IAuthService
         {
             return new AuthResult(true, default);
         }
-        else
+
+        // 서버가 400으로 거절하면 이미 가입된 이메일이다
+        if (response.StatusCode == 400)
         {
-            return new AuthResult(false, default);
+            return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
         }
+
+        // 그 밖의 실패(연결 불가, 서버 오류)는 연결 문제로 본다
+        return new AuthResult(false, AuthFailReason.DisabledConnection);
     }
 
     public async UniTask<bool> Logout()
     {
-        string email = _http.DefaultRequestHeaders.Authorization.Parameter;
-        EmailData dataObj = new EmailData { email = email };
+        EmailData dataObj = new EmailData { email = _email };
         string data = JsonUtility.ToJson(dataObj);
 
         ServerResponse response = await ServerApi.PostAsync("/auth/logout", data);
@@ -82,23 +87,14 @@ public class ServerAuthService : IAuthService
 
     public void CheckLogout()
     {
-        // 1. 헤더가 설정되어 있는지(로그인 상태인지) 확인
-        if (_http.DefaultRequestHeaders.Authorization != null)
+        // 저장해둔 이메일이 있으면 로그인 상태, 없으면 로그아웃 상태
+        if (!string.IsNullOrEmpty(_email))
         {
-            // "Bearer" 출력
-            string scheme = _http.DefaultRequestHeaders.Authorization.Scheme;
-
-            // 저장해둔 이메일(또는 토큰) 값 출력
-            string email = _http.DefaultRequestHeaders.Authorization.Parameter;
-
-            Debug.Log($"인증 방식: {scheme}, 저장된 값: {email}");
-
-            // 전체 문자열 형태("Bearer user@example.com")로 보고 싶을 때
-            Debug.Log($"전체 헤더: {_http.DefaultRequestHeaders.Authorization.ToString()}");
+            Debug.Log($"저장된 이메일: {_email}");
         }
         else
         {
-            Debug.Log("현재 Authorization 헤더가 비어있습니다. (로그아웃 상태)");
+            Debug.Log("저장된 이메일이 없습니다. (로그아웃 상태)");
         }
     }
 }

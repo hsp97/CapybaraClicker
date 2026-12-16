@@ -9,4 +9,7 @@ public enum AuthFailReason
 
     // 비밀번호가 맞지 않는다.
     WrongPassword,
+
+    // 데이터 로드 오류
+    DisabledConnection
 }

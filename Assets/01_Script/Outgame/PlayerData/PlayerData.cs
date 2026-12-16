@@ -1,7 +1,8 @@
 // 서버와 주고 받을 플레이어 (유저) 데이터 클래스
-
+using System;
 using System.Collections.Generic;
 
+[Serializable]
 public class PlayerData
 {
     public Dictionary<CurrencyType, double> currencies = new();

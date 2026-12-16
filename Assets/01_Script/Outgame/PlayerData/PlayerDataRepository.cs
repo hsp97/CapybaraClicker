@@ -1,9 +1,8 @@
 
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
-using Unity.VisualScripting;
+using Newtonsoft.Json;
 using UnityEngine;
 
 public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
@@ -17,7 +16,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
         if (response.IsSuccess)
         {
-            _data = JsonUtility.FromJson<PlayerData>(response.Body);
+            _data = JsonConvert.DeserializeObject<PlayerData>(response.Body);
         }
         else
         {
@@ -28,7 +27,8 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public async UniTask SaveAsync()
     {
-        string json = JsonUtility.ToJson(_data);
+        string json = JsonConvert.SerializeObject(_data);
+        Debug.Log(json);
         ServerResponse response = await ServerApi.PostAsync("/player", json);
         if (response.IsSuccess)
         {
@@ -57,11 +57,12 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     {
         Debug.Log("저장");
         _data.upgrades[upgrade.Type] = upgrade.Level;
+
+        SaveAsync().Forget();
     }
 
     Upgrade IUpgradeRepository.Load(UpgradeSpec spec)
     {
-        Debug.Log("로드");
         return new Upgrade(spec, _data.upgrades.GetValueOrDefault(spec.Type));
     }
 }

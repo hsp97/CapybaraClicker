@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -20,6 +21,8 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private GameObject _loadingPanel;
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
+
+    [SerializeField] private UI_RetryPopup _retryPopup;
 
     private readonly EmailSpecification _emailSpecification = new EmailSpecification();
     private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
@@ -103,12 +106,22 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
+        // 요청이 끝날 때까지 버튼과 입력 칸을 막는다.
+        SetBusy(true);
+
         // 두 칸의 글자로 가입 또는 로그인을 맡긴다.
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
 
-        // 실패하면 이유를 안내 글에 적는다.
+        if (result.FailReason == AuthFailReason.DisabledConnection)
+        {
+            _retryPopup.Open("서버에 연결하지 못했어요.\n게임을 다시 시작해 주세요.");
+            return;
+        }
+
+        // 실패하면 이유를 안내 글에 적고 다시 입력할 수 있게 푼다.
         if (!result.IsSuccess)
         {
+            SetBusy(false);
             _messageText.text = ToFailMessage(result.FailReason);
             return;
         }
@@ -120,8 +133,35 @@ public class UI_Login : MonoBehaviour
         // 이미 로그인했으므로 버튼을 다시 누르지 못하게 한다.
         _loginButton.interactable = _logInOrRegisterUseCase.CanExecute();
 
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+        }
+        catch (Exception e)
+        {
+            // Todo. 여러 문제로 데이터 불러오기에 실패한다면?
+            // 1. 3번 정도 재시도를 한다.
+            // 2. 그래도 실패하면 안내 팝업과 함께 게임 재시작을 유도
+            // 3. 최악: 새 데이터로 덮어쓴다.
+
+        }
+
         // 로딩 화면을 보이며 게임 씬을 불러온다.
         StartCoroutine(LoadGameScene());
+    }
+
+    private void SetBusy(bool isBusy)
+    {
+        // 요청·로딩 중에는 버튼과 입력 칸을 눌러지지 않게 하고, 끝나면 입력 검사로 버튼 상태를 되돌린다.
+        _isLoading = isBusy;
+        _emailInputField.interactable = !isBusy;
+        _passwordInputField.interactable = !isBusy;
+        _loginButton.interactable = false;
+
+        if (!isBusy)
+        {
+            ValidateInputs();
+        }
     }
 
     private IEnumerator LoadGameScene()
