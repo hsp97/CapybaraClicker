@@ -57,10 +57,9 @@ public class LocalAuthService : IAuthService
         return UniTask.FromResult(new AuthResult(true, default));
     }
 
-    // 로그인한 계정을 잊는다
-    public void LogOut()
+    public UniTask<bool> Logout()
     {
-        _loggedInEmail = null;
+        throw new NotImplementedException();
     }
 
     private static string HashPassword(string password)

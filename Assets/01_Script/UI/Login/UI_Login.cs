@@ -116,7 +116,6 @@ public class UI_Login : MonoBehaviour
         // 성공하면 로그인한 이메일을 안내 글과 Console에 남긴다.
         string successMessage = $"로그인 성공! {AccountManager.Instance.Email}";
         _messageText.text = successMessage;
-        Debug.Log(successMessage);
 
         // 이미 로그인했으므로 버튼을 다시 누르지 못하게 한다.
         _loginButton.interactable = _logInOrRegisterUseCase.CanExecute();

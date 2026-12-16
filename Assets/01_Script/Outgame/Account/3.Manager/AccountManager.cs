@@ -1,4 +1,6 @@
+using _01_Script.Network;
 using Cysharp.Threading.Tasks;
+using UnityEngine;
 
 public class AccountManager : SingletonBehaviour<AccountManager>
 {
@@ -12,7 +14,8 @@ public class AccountManager : SingletonBehaviour<AccountManager>
 
         DontDestroyOnLoad(gameObject);
 
-        _authService = new LocalAuthService();
+        // _authService = new LocalAuthService();
+        _authService = new ServerAuthService();
     }
 
     public async UniTask<AuthResult> LogIn(Account account)
@@ -45,10 +48,10 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         return result;
     }
 
-    public void LogOut()
+    public async void LogOut()
     {
         // 인증 서비스에 로그아웃을 맡긴다.
-        _authService.LogOut();
+        await _authService.Logout();
 
         // 들고 있던 이메일을 비운다.
         Email = null;

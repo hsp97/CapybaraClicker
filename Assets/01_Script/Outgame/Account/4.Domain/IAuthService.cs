@@ -9,5 +9,5 @@ public interface IAuthService
     // 회원가입
     UniTask<AuthResult> Register(Account account);
 
-    void LogOut();
+    UniTask<bool> Logout();
 }

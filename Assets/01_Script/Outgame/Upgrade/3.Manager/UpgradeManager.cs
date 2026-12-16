@@ -41,7 +41,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
         else
         {
-            _repository = new PlayerPrefsUpgradeRepository(email);
+            // 통합 저장소
+            _repository = PlayerDataManager.Instance.UpgradeRepository;
         }
 
         foreach (UpgradeSpec spec in _specTable.Specs)
