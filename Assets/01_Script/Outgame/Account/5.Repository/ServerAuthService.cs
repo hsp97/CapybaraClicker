@@ -39,12 +39,13 @@ public class ServerAuthService : IAuthService
                     Debug.Log($"로그인 성공: {loginData.email}");
                 }
 
-                return new AuthResult(true, default);
+                LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+                return new AuthResult(true, default, loginResponse.email, loginResponse.access_token);
             }
-
             reTry++;
             Debug.Log($"재시도{reTry}");
         }
+
         return new AuthResult(false, AuthFailReason.DisabledConnection);
     }
 
@@ -54,9 +55,10 @@ public class ServerAuthService : IAuthService
         string data = JsonUtility.ToJson(requestData);
         ServerResponse response = await ServerApi.PostAsync("/auth/register", data);
 
-        if (response.IsSuccess)
+        if (!response.IsSuccess)
         {
-            return new AuthResult(true, default);
+            // 그 밖의 실패(연결 불가, 서버 오류)는 연결 문제로 본다
+            return new AuthResult(false, AuthFailReason.DisabledConnection);
         }
 
         // 서버가 400으로 거절하면 이미 가입된 이메일이다
@@ -65,8 +67,8 @@ public class ServerAuthService : IAuthService
             return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
         }
 
-        // 그 밖의 실패(연결 불가, 서버 오류)는 연결 문제로 본다
-        return new AuthResult(false, AuthFailReason.DisabledConnection);
+        LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+        return new AuthResult(true, default, loginResponse.email, loginResponse.access_token);
     }
 
     public async UniTask<bool> Logout()
