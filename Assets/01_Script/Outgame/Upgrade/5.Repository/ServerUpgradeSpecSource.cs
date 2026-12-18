@@ -25,7 +25,7 @@ public class ServerUpgradeSpecSource : IUpgradeSpecSource
         }
 
         // 3. 줄마다 도메인 기획 값으로 바꾸고 검사한다
-        List<UpgradeSpecDTO> rows = JsonConvert.DeserializeObject<List<UpgradeSpecDTO>>(response.Body);
-        return UpgradeSpecDTO.ToSpecs(rows);
+        List<UpgradeSpecRow> rows = JsonConvert.DeserializeObject<List<UpgradeSpecRow>>(response.Body);
+        return UpgradeSpecMapper.ToSpecs(rows);
     }
 }

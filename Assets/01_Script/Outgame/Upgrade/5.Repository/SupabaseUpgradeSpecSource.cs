@@ -14,9 +14,9 @@ public class SupabaseUpgradeSpecSource : IUpgradeSpecSource
     public async UniTask<IReadOnlyList<UpgradeSpec>> LoadAsync()
     {
         // 1. 표 전체를 받는다 (로그인한 유저만 읽을 수 있다)
-        var response = await _connect.Client.From<UpgradeSpecDTO>().Get();
+        var response = await _connect.Client.From<UpgradeSpecRow>().Get();
 
         // 2. 도메인 기획 값으로 바꾸고 검사한다 (권한이 없으면 에러 없이 빈 목록이 와서 예외가 난다)
-        return UpgradeSpecDTO.ToSpecs(response.Models);
+        return UpgradeSpecMapper.ToSpecs(response.Models);
     }
 }
