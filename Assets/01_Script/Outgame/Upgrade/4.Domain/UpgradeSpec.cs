@@ -14,6 +14,25 @@ public class UpgradeSpec
     [SerializeField] private double _effectPerLevel;
     [SerializeField] private int _maxLevel;
 
+    // Inspector 직렬화용
+    public UpgradeSpec()
+    {
+    }
+
+    // 서버 표처럼 코드에서 값을 채워 만들 때 쓴다
+    public UpgradeSpec(UpgradeType type, string name, string descriptionFormat, CurrencyType costCurrencyType,
+        double baseCost, double costGrowthRate, double effectPerLevel, int maxLevel)
+    {
+        _type = type;
+        _name = name;
+        _descriptionFormat = descriptionFormat;
+        _costCurrencyType = costCurrencyType;
+        _baseCost = baseCost;
+        _costGrowthRate = costGrowthRate;
+        _effectPerLevel = effectPerLevel;
+        _maxLevel = maxLevel;
+    }
+
     public UpgradeType Type => _type;
     public string Name => _name;
     public string DescriptionFormat => _descriptionFormat;
