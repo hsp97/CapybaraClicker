@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
+using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 // 골드·젬 잔액을 들고 늘리거나 쓰고, 바뀌면 이벤트로 알리는 매니저
@@ -88,6 +91,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         _balances[index] -= cost;
 
         // 바뀐 잔액을 저장한다
+        // 자동 저장으로 변경
         _repository.Save(_balances[index]);
 
         // 구독자에게 재화 변경을 알린다

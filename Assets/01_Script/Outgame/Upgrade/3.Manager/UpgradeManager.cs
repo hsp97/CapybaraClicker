@@ -45,7 +45,12 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             _repository = PlayerDataManager.Instance.UpgradeRepository;
         }
 
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        // 서버에서 받은 표를 우선 쓰고, 없으면 에셋을 쓴다
+        IReadOnlyList<UpgradeSpec> specs = PlayerDataManager.Instance != null && PlayerDataManager.Instance.UpgradeSpecs != null
+            ? PlayerDataManager.Instance.UpgradeSpecs
+            : _specTable.Specs;
+
+        foreach (UpgradeSpec spec in specs)
         {
             // 같은 종류가 두 번 나오면 겹친 것으로 알린다
             if (_upgrades.ContainsKey(spec.Type))
