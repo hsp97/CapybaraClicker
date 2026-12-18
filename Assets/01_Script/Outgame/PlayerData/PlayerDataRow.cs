@@ -2,7 +2,8 @@ using System.Text.Json.Nodes;
 using Supabase.Postgrest.Attributes;
 using Supabase.Postgrest.Models;
 
-// Supabase T_PLAYER_DATA 테이블의 한 줄 (유저당 한 줄, data에 PlayerData 전체를 JSON으로 담는다)
+// Supabase T_PLAYER_DATA 테이블의 한 줄 (유저당 한 줄, 저장소 계층 밖으로 내보내지 않는다)
+// - 열 정의만 두고, 도메인과의 변환은 PlayerDataMapper가 맡는다
 [Table("T_PLAYER_DATA")]
 public class PlayerDataRow : BaseModel
 {

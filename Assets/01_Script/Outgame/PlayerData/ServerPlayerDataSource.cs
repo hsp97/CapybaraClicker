@@ -1,6 +1,5 @@
 using System;
 using Cysharp.Threading.Tasks;
-using Newtonsoft.Json;
 
 // 게임 서버(FastAPI)의 /player로 플레이어 데이터를 주고받는 구현
 public class ServerPlayerDataSource : IPlayerDataSource
@@ -21,13 +20,12 @@ public class ServerPlayerDataSource : IPlayerDataSource
             throw new Exception("서버 데이터 로드에 실패했습니다.");
         }
 
-        return JsonConvert.DeserializeObject<PlayerData>(response.Body);
+        return PlayerDataMapper.FromJson(response.Body);
     }
 
     public async UniTask SaveAsync(PlayerData data)
     {
-        string json = JsonConvert.SerializeObject(data);
-        ServerResponse response = await ServerApi.PostAsync("/player", json, _token);
+        ServerResponse response = await ServerApi.PostAsync("/player", PlayerDataMapper.ToJson(data), _token);
 
         if (!response.IsSuccess)
         {
