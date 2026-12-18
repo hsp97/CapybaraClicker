@@ -13,7 +13,7 @@ public class TableRequest : MonoBehaviour
     public static async Awaitable<string> Get(string tableName)
     {
         // Config의 ip와 port로 서버 주소를 만든다
-        using UnityWebRequest request = UnityWebRequest.Get($"http://{Config.Ip}:{Config.Port}/tables/{tableName}");
+        using UnityWebRequest request = UnityWebRequest.Get($"http://{LocalDB.Ip}:{LocalDB.Port}/tables/{tableName}");
         await request.SendWebRequest();
 
         // 실패하면 사유를 담아 예외로 알린다

@@ -33,7 +33,7 @@ public class TextRequestTest : MonoBehaviour
     private IEnumerator GetTableData()
     {
         // Config의 ip와 port로 서버 주소를 만든다
-        string url = $"http://{Config.Ip}:{Config.Port}{_path}";
+        string url = $"http://{LocalDB.Ip}:{LocalDB.Port}{_path}";
         UnityWebRequest request = UnityWebRequest.Get(url);
         yield return request.SendWebRequest();
 

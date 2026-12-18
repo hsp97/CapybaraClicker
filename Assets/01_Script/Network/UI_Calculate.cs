@@ -49,7 +49,7 @@ public class UI_Calculate : MonoBehaviour
         // HTTP 웹서버는
         // 요청(Request) 를 보내면
         // 응답(Response) 를 주는 약속을 가지고 있다.
-        _url = $"http://{Config.Ip}:{Config.Port}/{_operation}/{type}?number1={number1}&number2={number2}";
+        _url = $"http://{LocalDB.Ip}:{LocalDB.Port}/{_operation}/{type}?number1={number1}&number2={number2}";
 
 
         UnityWebRequest request = UnityWebRequest.Get(_url);
