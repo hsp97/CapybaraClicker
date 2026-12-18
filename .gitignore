@@ -87,3 +87,7 @@ crashlytics-build.properties
 Thumbs.db
 
 .archify/
+.env
+# NuGetForUnity가 packages.config로 복원하는 패키지
+/Assets/Packages/
+/Assets/Packages.meta
