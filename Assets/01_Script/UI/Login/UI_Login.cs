@@ -112,6 +112,12 @@ public class UI_Login : MonoBehaviour
         // 두 칸의 글자로 가입 또는 로그인을 맡긴다.
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
 
+        // 기다리는 동안 화면이 사라졌으면(Play 중지, 씬 이동) 이어서 하지 않는다.
+        if (this == null)
+        {
+            return;
+        }
+
         if (result.FailReason == AuthFailReason.DisabledConnection)
         {
             _retryPopup.Open("서버에 연결하지 못했어요.\n게임을 다시 시작해 주세요.");
@@ -151,6 +157,12 @@ public class UI_Login : MonoBehaviour
             // 2. 그래도 실패하면 안내 팝업과 함께 게임 재시작을 유도
             // 3. 최악: 새 데이터로 덮어쓴다.
 
+        }
+
+        // 기다리는 동안 화면이 사라졌으면(Play 중지, 씬 이동) 게임 씬을 불러오지 않는다.
+        if (this == null)
+        {
+            return;
         }
 
         // 로딩 화면을 보이며 게임 씬을 불러온다.
