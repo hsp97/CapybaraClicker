@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,7 +37,18 @@ public class UI_NoticePopup : MonoBehaviour
 
     private async UniTaskVoid Refresh()
     {
+        // 팝업이 매니저보다 먼저 켜졌으면 매니저가 준비될 때까지 기다린다 (팝업이 사라지면 그만둔다)
+        CancellationToken token = this.GetCancellationTokenOnDestroy();
+        await UniTask.WaitUntil(() => NoticeManager.Instance != null, cancellationToken: token);
+
         List<NoticeDTO> notices = await NoticeManager.Instance.GetNoticesAsync();
+
+        // 공지를 받는 동안 팝업이 사라졌으면(Play 중지, 씬 이동) 그리지 않는다
+        if (this == null)
+        {
+            return;
+        }
+
         Clear();
         foreach (var notice in notices)
         {
