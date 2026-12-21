@@ -16,7 +16,7 @@ public class SupabaseConnect
             AutoRefreshToken = true,
             AutoConnectRealtime = false
         };
-        Client = new Client(SupaBaseDB.Url, SupaBaseDB.Key, options);
+        Client = new Client(SupabaseDB.Url, SupabaseDB.Key, options);
     }
 
     // 커넥트 (이미 했으면 다시 하지 않는다)

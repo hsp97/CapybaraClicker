@@ -7,7 +7,7 @@ namespace _01_Script.Network
         public const int Port = 8000;
     }
 
-    public struct SupaBaseDB
+    public struct SupabaseDB
     {
         public const string Url = "https://hiizxyswmjwsghiikkrq.supabase.co";
         public const string Key = "sb_publishable_6ii8Huuzke09KSxFA5IJlg__B3UvM74";
