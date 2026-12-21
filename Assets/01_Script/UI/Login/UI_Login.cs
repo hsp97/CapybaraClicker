@@ -133,6 +133,10 @@ public class UI_Login : MonoBehaviour
         // 이미 로그인했으므로 버튼을 다시 누르지 못하게 한다.
         _loginButton.interactable = _logInOrRegisterUseCase.CanExecute();
 
+        // 데이터를 받는 동안 멈춘 것처럼 보이지 않게 로그인 화면을 끄고 로딩 화면을 먼저 켠다.
+        _loginPanel.SetActive(false);
+        _loadingPanel.SetActive(true);
+
         try
         {
             await PlayerDataManager.Instance.LoadAsync();
@@ -171,10 +175,6 @@ public class UI_Login : MonoBehaviour
     {
         // 두 번 불러오지 않도록 불러오는 중임을 표시한다.
         _isLoading = true;
-
-        // 로그인 화면을 끄고 로딩 화면을 켠다.
-        _loginPanel.SetActive(false);
-        _loadingPanel.SetActive(true);
 
         // 게임 씬을 비동기로 불러오기 시작한다.
         AsyncOperation operation = SceneManager.LoadSceneAsync(GameSceneName);
