@@ -2,6 +2,7 @@
 
 using System;
 using System.Net;
+using _01_Script.Network;
 using UnityEngine;
 using UnityEngine.Networking;
 using Cysharp.Threading.Tasks;
@@ -9,7 +10,7 @@ using Cysharp.Threading.Tasks;
 public class ServerApi
 {
     // 서버 주소
-    private const string BaseUrl = "https://capybara-server-vaqx.onrender.com";
+    private const string BaseUrl = GameServer.Url;
 
     // 응답을 기다리는 최대 시간(초). 서버가 잠들어 있어도 끝없이 기다리지 않게 한다.
     private const int TimeoutSeconds = 10;

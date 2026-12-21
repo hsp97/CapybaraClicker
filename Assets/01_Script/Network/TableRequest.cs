@@ -15,8 +15,8 @@ public class TableRequest : MonoBehaviour
 
     public static async Awaitable<string> Get(string tableName)
     {
-        // Config의 ip와 port로 서버 주소를 만든다
-        using UnityWebRequest request = UnityWebRequest.Get($"http://{LocalDB.Ip}:{LocalDB.Port}/tables/{tableName}");
+        // Config의 배포 서버 주소로 표 주소를 만든다
+        using UnityWebRequest request = UnityWebRequest.Get($"{GameServer.Url}/tables/{tableName}");
 
         // 시간 제한을 걸고 요청을 보낸다
         request.timeout = TimeoutSeconds;

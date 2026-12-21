@@ -7,6 +7,12 @@ namespace _01_Script.Network
         public const int Port = 8000;
     }
 
+    public struct GameServer
+    {
+        // 배포한 게임 서버(FastAPI) 주소
+        public const string Url = "https://capybara-server-vaqx.onrender.com";
+    }
+
     public struct SupabaseDB
     {
         public const string Url = "https://hiizxyswmjwsghiikkrq.supabase.co";
