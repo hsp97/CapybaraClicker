@@ -178,7 +178,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -263,7 +263,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 1169}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &6034756960454395661
 MonoBehaviour:
@@ -507,13 +507,14 @@ GameObject:
   - component: {fileID: 8883434689469413939}
   - component: {fileID: 3099000382927453812}
   - component: {fileID: 7973489370592054483}
+  - component: {fileID: 5809714060430975678}
   m_Layer: 5
   m_Name: UI_NoticePopup
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &8883434689469413939
 RectTransform:
   m_ObjectHideFlags: 0
@@ -572,6 +573,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5809714060430975678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4540174366899122899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a347b82f8d34d4da8d785f7b832c3ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_NoticePopup
+  _noticeItem: {fileID: 7376297276284633885, guid: e48c0f1b44af7dd3508f6eac3cdfdde6, type: 3}
+  _closetButton: {fileID: 6717831884662312017}
+  _contentList: {fileID: 1106123325591349565}
 --- !u!1 &5215524488698873478
 GameObject:
   m_ObjectHideFlags: 0
@@ -932,8 +948,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 3943668246743245593}
   m_HandleRect: {fileID: 8644242159955475543}
   m_Direction: 2
-  m_Value: 1
-  m_Size: 0.42
+  m_Value: 0
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
