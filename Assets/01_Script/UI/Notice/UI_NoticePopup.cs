@@ -12,7 +12,7 @@ public class UI_NoticePopup : MonoBehaviour
     [SerializeField] private GameObject _contentList;
 
     // UI_NoticePopup
-    [SerializeField] private UI_NoticeItem _noticeItem;   // 프리팹 에셋 (씬 참조 없음)
+    [SerializeField] private UI_NoticeItem _noticeItem;
     [SerializeField] private UI_NoticeDetail _detail;
 
     private void Awake()
